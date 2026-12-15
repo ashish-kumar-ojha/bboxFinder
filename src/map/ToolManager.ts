@@ -16,6 +16,11 @@ export class ToolManager {
     this.activeTool = null
   }
 
+  /** Drop the active tool without calling into Terra Draw (used when the draw instance is being destroyed). */
+  clearActive() {
+    this.activeTool = null
+  }
+
   getActiveTool() {
     return this.activeTool
   }

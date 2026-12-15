@@ -1,4 +1,3 @@
-// src/map/MapController.ts
 import type maplibregl from 'maplibre-gl'
 import { TerraDraw } from 'terra-draw'
 
@@ -6,7 +5,6 @@ class MapController {
   private map: maplibregl.Map | null = null
   private draw: TerraDraw | null = null
 
-  //Map Methods
   setMap(map: maplibregl.Map) {
     this.map = map
   }
@@ -15,7 +13,6 @@ class MapController {
     return this.map
   }
 
-  //TerraDraw Methods
   setDraw(draw: TerraDraw) {
     this.draw = draw
   }
@@ -25,7 +22,9 @@ class MapController {
     return this.draw
   }
 
-  // Clean Up Methods
+  clearDraw() {
+    this.draw = null
+  }
 
   clear() {
     this.draw = null

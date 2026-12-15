@@ -9,6 +9,11 @@ export function createTools() {
   return {
     polygon: new PolygonTool(draw),
     rectangle: new RectangleTool(draw),
-    // other tools later
+    circle: {
+      id: 'circle',
+      name: 'Circle',
+      enable: () => draw.setMode('circle'),
+      disable: () => draw.setMode('select'),
+    },
   }
 }

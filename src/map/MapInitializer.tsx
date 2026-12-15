@@ -1,52 +1,19 @@
-// src/map/MapInitializer.tsx
 import { useEffect, useRef } from 'react'
 import maplibregl from 'maplibre-gl'
-import {
-  TerraDraw,
-  TerraDrawPointMode,
-  TerraDrawPolygonMode,
-  TerraDrawRectangleMode,
-  TerraDrawSelectMode,
-} from 'terra-draw'
-import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
 
+import { BASEMAP_CHANGE_EVENT, useBasemapStore } from '../store/useBasemapStore'
+import { useAppStore } from '../store/useAppStore'
+
+import { configureSmoothZoom, SMOOTH_ZOOM_MAP_OPTIONS } from './configureSmoothZoom'
+import { getBasemapStyle, type BasemapId } from './basemap'
+import { createTerraDraw } from './createTerraDraw'
+import { onDrawChange, syncShapesFromDraw } from './drawStoreSync'
 import { mapController } from './MapController'
+import { markBasemapApplied, resetBasemapThemeState, switchBasemapStyle } from './switchBasemapStyle'
+import { deactivateDrawTool, ensureToolsReady, resetToolRuntime } from './toolRuntime'
 
-const DEFAULT_CENTER: [number, number] = [0, 0]
-const DEFAULT_ZOOM = 4
-
-export function createTerraDraw(map: maplibregl.Map) {
-  const draw = new TerraDraw({
-    adapter: new TerraDrawMapLibreGLAdapter({ map }),
-    modes: [
-      new TerraDrawPolygonMode({
-        modeName: 'polygon',
-        styles: {
-          fillColor: '#4357AD',
-          fillOpacity: 0.5,
-          outlineColor: '#3f5fbd',
-          outlineWidth: 2,
-          closingPointColor: '#ff0000',
-          closingPointOutlineColor: '#ffffff',
-          closingPointOutlineWidth: 2,
-          closingPointWidth: 8,
-        },
-      }),
-      new TerraDrawRectangleMode({
-        modeName: 'rectangle',
-      }),
-      new TerraDrawPointMode({
-        modeName: 'point',
-      }),
-      new TerraDrawSelectMode({
-        modeName: 'select',
-      }),
-    ],
-  })
-
-  draw.start()
-  return draw
-}
+const DEFAULT_CENTER: [number, number] = [-73.9857, 40.7484]
+const DEFAULT_ZOOM = 11
 
 const MapInitializer = () => {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -54,28 +21,82 @@ const MapInitializer = () => {
   useEffect(() => {
     if (!containerRef.current) return
 
+    let cancelled = false
+    let draw: ReturnType<typeof createTerraDraw> | null = null
+    let mapReady = false
+    let queuedBasemap: BasemapId | null = null
+
+    const initialBasemap = useBasemapStore.getState().basemap
+
+    const onBasemapChange = (event: Event) => {
+      const basemap = (event as CustomEvent<BasemapId>).detail
+      if (!mapReady) {
+        queuedBasemap = basemap
+        return
+      }
+      void switchBasemapStyle(basemap)
+    }
+
+    window.addEventListener(BASEMAP_CHANGE_EVENT, onBasemapChange)
+
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: 'https://api.maptiler.com/maps/streets-v4/style.json?key=f0yZJGx23tgPHGNq8DQf',
+      style: getBasemapStyle(initialBasemap),
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      renderWorldCopies: false,
+      renderWorldCopies: true,
+      ...SMOOTH_ZOOM_MAP_OPTIONS,
     })
 
-    map.on('load', () => {
-      // Set the map and draw instances to the controller
-      mapController.setMap(map)
-      const draw = createTerraDraw(map)
-      mapController.setDraw(draw)
+    configureSmoothZoom(map)
 
-      // Add scale bar and navigation at bottom-right (scale at bottom, nav above)
-      map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-right')
-      map.addControl(new maplibregl.NavigationControl(), 'bottom-right')
+    map.on('load', () => {
+      if (cancelled) return
+
+      mapController.setMap(map)
+      mapReady = true
+      draw = createTerraDraw(map)
+      mapController.setDraw(draw)
+      draw.on('change', onDrawChange)
+      syncShapesFromDraw(draw)
+
+      void ensureToolsReady()
+        .then(() => {
+          if (cancelled) return
+          deactivateDrawTool()
+          window.dispatchEvent(new CustomEvent('map-draw-ready'))
+        })
+        .catch(err => console.error(err))
+
+      const basemapNow = queuedBasemap ?? useBasemapStore.getState().basemap
+      queuedBasemap = null
+      if (basemapNow !== initialBasemap) {
+        void switchBasemapStyle(basemapNow)
+      } else {
+        markBasemapApplied(basemapNow)
+      }
     })
 
     return () => {
+      cancelled = true
+      mapReady = false
+      window.removeEventListener(BASEMAP_CHANGE_EVENT, onBasemapChange)
+      if (draw) {
+        try {
+          draw.off('change', onDrawChange)
+          draw.stop()
+        } catch {
+          // ignore
+        }
+        draw = null
+      }
+      resetToolRuntime()
+      resetBasemapThemeState()
       map.remove()
       mapController.clear()
+      useAppStore.getState().setShapes([])
+      useAppStore.getState().setActiveTool(null)
+      useAppStore.getState().setSelectedShapeId(null)
     }
   }, [])
 

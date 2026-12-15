@@ -18,6 +18,10 @@ export class PolygonTool implements MapTool {
     this.draw.setMode('polygon')
   }
   disable(): void {
-    this.draw.setMode('select')
+    try {
+      if (this.draw.enabled) this.draw.setMode('select')
+    } catch {
+      // instance already stopped
+    }
   }
 }
