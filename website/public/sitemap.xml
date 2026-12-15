@@ -6,4 +6,10 @@
   <url>
     <loc>https://geodock.in/app/</loc>
   </url>
+  <url><loc>https://geodock.in/privacy/</loc></url>
+  <url><loc>https://geodock.in/terms/</loc></url>
+  <url><loc>https://geodock.in/cookies/</loc></url>
+  <url><loc>https://geodock.in/credits/</loc></url>
+  <url><loc>https://geodock.in/accessibility/</loc></url>
+  <url><loc>https://geodock.in/contact/</loc></url>
 </urlset>

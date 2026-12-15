@@ -28,6 +28,8 @@ import {
   Map,
 } from 'lucide-react'
 
+import { PolicyPage, PolicyLinks } from './components/PolicyPage'
+import { policies } from './policies'
 import AnimatedPinLogo from './components/AnimatedPinLogo'
 import FieldGuide from './components/FieldGuide'
 import { site } from './config/site'
@@ -307,13 +309,14 @@ function Cases() {
     </div>
   )
 }
+const page = policies.find(p => location.pathname.replace(/\/index\.html$|\/$/, '') === '/' + p.slug)
 function App() {
   const { scrollYProgress } = useScroll()
   const reduced = useReducedMotion()
   const { theme, toggleTheme } = useTheme()
   const [open, toggle] = useState(false)
   const brand = (
-    <a className="brand" href="#" onClick={() => toggle(false)}>
+    <a className="brand" href={page ? '/' : '#'} onClick={() => toggle(false)}>
       <AnimatedPinLogo />
       {site.name}
     </a>
@@ -324,13 +327,15 @@ function App() {
     </a>
   )
   const navigation = links.map(l => (
-    <a key={l} href={anchor(l)} onClick={() => toggle(false)}>
+    <a key={l} href={page ? '/' + anchor(l) : anchor(l)} onClick={() => toggle(false)}>
       {l}
     </a>
   ))
   return (
     <MotionConfig reducedMotion="user">
-      <script type="application/ld+json">{JSON.stringify([softwareApplicationLd, organizationLd, faqLd(faq)])}</script>
+      <script type="application/ld+json">
+        {JSON.stringify(page ? organizationLd : [softwareApplicationLd, organizationLd, faqLd(faq)])}
+      </script>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -353,100 +358,112 @@ function App() {
         </div>
       </header>
       <main id="main">
-        <div className="sky">
-          <div className="wrap hero">
-            <motion.div {...reveal()}>
-              <small>
-                <span /> Browser-based GIS toolkit
-              </small>
-              <h1>
-                Geospatial tools,
-                <br />
-                <em>all in one place.</em>
-              </h1>
-              <p>
-                Draw and measure study areas, convert files, plot data and share your map. Free to use, with no account
-                required.
-              </p>
-              <div className="actions">
-                {launch}
-                <a className="secondary" href="#use-cases">
-                  Explore use cases <ArrowRight />
-                </a>
+        {page ? (
+          <PolicyPage page={page} />
+        ) : (
+          <>
+            <div className="sky">
+              <div className="wrap hero">
+                <motion.div {...reveal()}>
+                  <small>
+                    <span /> Browser-based GIS toolkit
+                  </small>
+                  <h1>
+                    Geospatial tools,
+                    <br />
+                    <em>all in one place.</em>
+                  </h1>
+                  <p>
+                    Draw and measure study areas, convert files, plot data and share your map. Free to use, with no
+                    account required.
+                  </p>
+                  <div className="actions">
+                    {launch}
+                    <a className="secondary" href="#use-cases">
+                      Explore use cases <ArrowRight />
+                    </a>
+                  </div>
+                </motion.div>
+                <Terrain />
               </div>
-            </motion.div>
-            <Terrain />
-          </div>
-        </div>
-        <div className="strip">
-          <div className="wrap">
-            <small>Supported formats</small>
-            {(
-              [
-                [FileJson, 'GeoJSON'],
-                [Globe2, 'KML'],
-                [Code2, 'WKT'],
-                [Route, 'GPX'],
-                [Table2, 'CSV'],
-              ] as const
-            ).map(([Icon, label]) => (
-              <span key={label}>
-                <Icon />
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-        <section id="toolkit" className="wrap">
-          <small>Toolkit</small>
-          <h2>From raw data to a map.</h2>
-          <div className="grid">
-            {tools.map(([Icon, title, body], index) => (
-              <motion.article
-                key={title}
-                {...reveal(index * 0.08)}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-              >
-                <Icon />
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-        <Cases />
-        <FieldGuide />
-        <Formats />
-        <div className="band">
-          <section id="faq" className="wrap split">
-            <div>
-              <small>FAQ</small>
-              <h2>Common questions</h2>
             </div>
-            <div>
-              {faq.map(f => (
-                <details key={f.question}>
-                  <summary>
-                    {f.question}
-                    <ChevronDown />
-                  </summary>
-                  <p>{f.answer}</p>
-                </details>
-              ))}
+            <div className="strip">
+              <div className="wrap">
+                <small>Supported formats</small>
+                {(
+                  [
+                    [FileJson, 'GeoJSON'],
+                    [Globe2, 'KML'],
+                    [Code2, 'WKT'],
+                    [Route, 'GPX'],
+                    [Table2, 'CSV'],
+                  ] as const
+                ).map(([Icon, label]) => (
+                  <span key={label}>
+                    <Icon />
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
-          </section>
-        </div>
-        <motion.section {...reveal()} className="wrap end">
-          <Map />
-          <h2>Start with your map.</h2>
-          {launch}
-        </motion.section>
+            <section id="toolkit" className="wrap">
+              <small>Toolkit</small>
+              <h2>From raw data to a map.</h2>
+              <div className="grid">
+                {tools.map(([Icon, title, body], index) => (
+                  <motion.article
+                    key={title}
+                    {...reveal(index * 0.08)}
+                    whileHover={{ y: -6, transition: { duration: 0.2 } }}
+                  >
+                    <Icon />
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </motion.article>
+                ))}
+              </div>
+            </section>
+            <Cases />
+            <FieldGuide />
+            <Formats />
+            <div className="band">
+              <section id="faq" className="wrap split">
+                <div>
+                  <small>FAQ</small>
+                  <h2>Common questions</h2>
+                </div>
+                <div>
+                  {faq.map(f => (
+                    <details key={f.question}>
+                      <summary>
+                        {f.question}
+                        <ChevronDown />
+                      </summary>
+                      <p>{f.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            </div>
+            <motion.section {...reveal()} className="wrap end">
+              <Map />
+              <h2>Start with your map.</h2>
+              {launch}
+            </motion.section>
+          </>
+        )}
       </main>
       <footer>
         {!reduced && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }} />}
         <div className="wrap">
           {brand}
           {navigation}
+        </div>
+        <div className="wrap policy-footer">
+          <span>
+            © {new Date().getFullYear()} {site.name}
+          </span>
+          <PolicyLinks current={page} />
         </div>
       </footer>
     </MotionConfig>

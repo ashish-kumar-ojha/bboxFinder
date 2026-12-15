@@ -1,0 +1,96 @@
+footer .wrap.policy-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 22px;
+  font-size: 14px;
+}
+.policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin: 0;
+  font-size: 14px;
+}
+.policy-footer .policy-links {
+  margin-left: auto;
+}
+.policy {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 710px);
+  justify-content: center;
+  gap: 7%;
+  padding: 72px 0 96px;
+}
+.policy aside {
+  align-self: start;
+  position: sticky;
+  top: 112px;
+}
+.policy aside .policy-links {
+  display: grid;
+  gap: 4px;
+  margin-top: 24px;
+}
+.policy aside .policy-links a {
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.policy a[aria-current],
+.policy aside .policy-links a:hover {
+  color: var(--blue);
+  background: var(--wash);
+}
+.policy h1 {
+  font-size: clamp(38px, 5vw, 60px);
+  margin: 12px 0;
+}
+.policy h1 + p {
+  font-size: 19px;
+  margin: 0 0 16px;
+}
+.policy time {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.policy .support,
+.policy .resource {
+  color: var(--blue);
+  margin: 16px 0 0;
+  display: flex;
+  width: fit-content;
+}
+.policy .support:hover,
+.policy .resource:hover {
+  text-decoration: underline;
+}
+.policy section {
+  padding: 28px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+}
+.policy section h2 {
+  font-size: 23px;
+  margin: 0 0 12px;
+  letter-spacing: -0.025em;
+}
+.policy section p {
+  margin: 0;
+  line-height: 1.8;
+}
+@media (max-width: 850px) {
+  .policy {
+    display: block;
+    padding: 32px 0 56px;
+  }
+  .policy aside {
+    position: static;
+    margin-bottom: 26px;
+  }
+  .policy aside .policy-links {
+    display: none;
+  }
+  .policy-footer .policy-links {
+    margin: 0;
+  }
+}
