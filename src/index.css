@@ -11,27 +11,270 @@ body {
 }
 
 @theme {
-  /* Primary accent - active states, primary buttons, key interactions (lighter blue) */
-  --color-primary: #5b8def;
-  --color-secondary: #5b8def;
-  --color-accent: #5b8def;
-  --color-light-accent: #e8f0fe;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
 
-  /* Light theme (default) - clean, high legibility */
-  --color-bg: #ffffff;
-  --color-surface: #ffffff;
-  --color-sidebar: #f8fafc;
-  --color-text: #1e293b;
-  --color-text-muted: #64748b;
-  --color-border: #e2e8f0;
+  --color-primary: #3065cf;
+  --color-primary-dim: #2455b9;
+  --color-secondary: #69c9cf;
+  --color-accent: #8bb6ff;
+  --color-danger: #ff9093;
+  --color-light-accent: #1b2c46;
+  --color-bg: #0e1013;
+  --color-surface: #191c21;
+  --color-surface-raised: #20242b;
+  --color-sidebar: #131519;
+  --color-text: #f2f5fa;
+  --color-text-muted: #a5afbd;
+  --color-border: #313741;
 }
 
-/* Dark theme */
-[data-theme='dark'] {
-  --color-bg: #1d242b;
-  --color-surface: #1d242b;
-  --color-sidebar: #1d242b;
-  --color-text: #fafafa;
-  --color-text-muted: #c7eeff;
-  --color-border: #374151;
+[data-theme='dark'] { color-scheme: dark; }
+
+[data-theme='light'] {
+  --color-secondary: #08747f;
+  --color-accent: #245ab9;
+  --color-danger: #b82f44;
+  --color-light-accent: #e8f1ff;
+  --color-bg: #f4f7fb;
+  --color-surface: #eef3f9;
+  --color-surface-raised: #fff;
+  --color-sidebar: #fbfcff;
+  --color-text: #152237;
+  --color-text-muted: #52627a;
+  --color-border: #d7e0ed;
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+
+button:enabled, select { cursor: pointer; }
+button:disabled { opacity: .5; }
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.geo-sidebar-rail, .geo-sidebar-panel {
+  background: var(--color-sidebar);
+  color: var(--color-text);
+}
+.geo-sidebar-panel {
+  border-right: 1px solid var(--color-border);
+  box-shadow: 10px 0 36px #0712251a;
+}
+.geo-sidebar-panel[aria-hidden='true'] { box-shadow: none; }
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+.sidebar-scroll textarea { font-family: ui-monospace, monospace; line-height: 1.65; }
+.sidebar-scroll :is(textarea, select):focus { border-color: var(--color-accent); }
+.map-dock, .geoenvelope-coords-ctrl {
+  background: var(--color-sidebar);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 3px 14px #05153024, 0 1px 3px #0515301a;
+  border-radius: 12px;
+}
+.map-dock { display: flex; flex-direction: column; gap: 3px; padding: 4px; }
+.map-dock button:focus-visible { outline-offset: -2px; }
+.maplibregl-ctrl-scale {
+  background: var(--color-sidebar) !important;
+  color: var(--color-text) !important;
+  border-color: var(--color-text-muted) !important;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+}
+.geoenvelope-coords-ctrl {
+  padding: 7px 11px;
+  font: 500 11px/1.5 ui-monospace, monospace;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.geoenvelope-coords-placeholder { color: var(--color-text-muted); }
+@media (max-height: 440px) {
+  .geo-sidebar-rail { overflow-y: auto; }
+  .geo-zoom { right: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .geo-sidebar-panel, [aria-controls='sidebar-content-panel'] { transition: none; }
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+[data-map-container][data-draw-mode='rectangle'] .maplibregl-canvas,
+[data-map-container][data-draw-mode='polygon'] .maplibregl-canvas,
+[data-map-container][data-draw-mode='rectangle'],
+[data-map-container][data-draw-mode='polygon'] {
+  cursor: crosshair !important;
+}
+
+kbd {
+  font-family: var(--font-sans);
+}
+
+/* Animated pin logo — motion scaled to the element so it works at sidebar size */
+.geo-pin-logo {
+  --pin-ring: #4fb8f5;
+  display: block;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.geo-pin-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.geo-pin-logo .fb {
+  transform-box: fill-box;
+}
+
+.geo-pin-logo .tile {
+  opacity: 0;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.geo-pin-logo.is-playing .tile {
+  animation: geo-pin-tile-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+.geo-pin-logo.is-playing .t1 { animation-delay: 0.05s; }
+.geo-pin-logo.is-playing .t2 { animation-delay: 0.18s; }
+.geo-pin-logo.is-playing .t3 { animation-delay: 0.31s; }
+
+@keyframes geo-pin-tile-in {
+  from { opacity: 0; transform: translateY(40%) scale(0.6); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.geo-pin-logo.is-playing .tile.is-settled {
+  animation: geo-pin-tile-bob 4.2s ease-in-out infinite;
+  opacity: 1;
+}
+
+.geo-pin-logo.is-playing .t2.is-settled { animation-delay: 0.35s; }
+.geo-pin-logo.is-playing .t3.is-settled { animation-delay: 0.7s; }
+
+@keyframes geo-pin-tile-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8%); }
+}
+
+.geo-pin-logo .drop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+.geo-pin-logo.is-playing .drop {
+  animation: geo-pin-drop 0.95s cubic-bezier(0.3, 0, 0.4, 1) 0.6s forwards;
+}
+
+@keyframes geo-pin-drop {
+  0% { opacity: 0; transform: translateY(-130%) scale(0.9, 1.1); }
+  12% { opacity: 1; }
+  55% { opacity: 1; transform: translateY(0) scale(0.9, 1.1); }
+  68% { opacity: 1; transform: translateY(0) scale(1.14, 0.82); }
+  82% { opacity: 1; transform: translateY(-8%) scale(0.97, 1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+
+.geo-pin-logo .float {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.geo-pin-logo.is-playing .float {
+  animation: geo-pin-float 3s ease-in-out 1.7s infinite;
+}
+
+@keyframes geo-pin-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7%); }
+}
+
+.geo-pin-logo .shadow {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .shadow {
+  animation: geo-pin-shadow-in 0.6s ease-out 1.3s forwards, geo-pin-shadow-pulse 3s ease-in-out 1.9s infinite;
+}
+
+@keyframes geo-pin-shadow-in { to { opacity: 0.22; } }
+
+@keyframes geo-pin-shadow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.78); opacity: 0.12; }
+}
+
+.geo-pin-logo .ring {
+  fill: none;
+  stroke: var(--pin-ring);
+  stroke-width: 5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .ring { animation: geo-pin-ripple 2.6s ease-out infinite; }
+.geo-pin-logo.is-playing .r1 { animation-delay: 1.45s; }
+.geo-pin-logo.is-playing .r2 { animation-delay: 2.35s; }
+.geo-pin-logo.is-playing .r3 { animation-delay: 3.25s; }
+
+@keyframes geo-pin-ripple {
+  0% { opacity: 0.7; transform: scale(0.15); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.geo-pin-logo .dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .dot {
+  animation: geo-pin-dot 3s ease-in-out 1.7s infinite;
+}
+
+@keyframes geo-pin-dot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-pin-logo .tile,
+  .geo-pin-logo .drop {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .geo-pin-logo.is-playing .float,
+  .geo-pin-logo.is-playing .shadow,
+  .geo-pin-logo.is-playing .ring,
+  .geo-pin-logo.is-playing .dot {
+    animation: none !important;
+  }
+
+  .geo-pin-logo .shadow { opacity: 0.2; }
 }
