@@ -1,0 +1,76 @@
+#roadmap > p {
+  max-width: 66ch;
+  margin: -14px 0 32px;
+}
+.guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 316px), 1fr));
+  gap: 24px;
+}
+.guides article {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.guides .scene:first-child {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  display: block;
+}
+.guide-copy {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.guide-copy > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.guide-copy span {
+  color: #184aab;
+  background: #e5efff;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.guide-copy [data-status='Available'] {
+  background: #d8f8ea;
+  color: #106044;
+}
+.guide-copy [data-status='Exploring'] {
+  background: #fff0ce;
+  color: #79440d;
+}
+.guide-copy p + p {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.guide-copy a {
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--blue);
+  font-size: 14px;
+}
+#formats {
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 851px) and (max-width: 960px) {
+  header nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  header .wrap {
+    gap: 6px;
+  }
+}
