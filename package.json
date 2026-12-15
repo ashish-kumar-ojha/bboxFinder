@@ -1,10 +1,13 @@
 {
-  "name": "bbox-finder",
+  "name": "geodock",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node tests/envelope.test.mjs && node tests/study.test.mjs",
+    "smoke": "node tests/beta-smoke.mjs",
+    "build:pages": "tsc --noEmit -p tsconfig.app.json && npm --prefix website run build -- --outDir ../dist/geodock --emptyOutDir && vite build --base=/app/ --outDir dist/geodock/app",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -16,6 +19,7 @@
   "dependencies": {
     "@fontsource/roboto": "^5.2.9",
     "@watergis/maplibre-gl-terradraw": "^1.9.8",
+    "d3-geo": "^3.1.2",
     "lucide-react": "^0.575.0",
     "maplibre-gl": "^5.13.0",
     "react": "^19.2.0",
@@ -28,6 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@tailwindcss/vite": "^4.1.17",
+    "@types/d3-geo": "^3.1.1",
     "@types/mapbox__mapbox-gl-draw": "^1.4.9",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.5",
@@ -42,6 +47,7 @@
     "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
+    "playwright-core": "^1.56.1",
     "prettier": "^3.7.4",
     "tailwindcss": "^4.1.17",
     "typescript": "~5.9.3",
