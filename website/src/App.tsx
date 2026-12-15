@@ -28,10 +28,11 @@ import {
   Map,
 } from 'lucide-react'
 
+import AnimatedPinLogo from './components/AnimatedPinLogo'
 import FieldGuide from './components/FieldGuide'
 import { site } from './config/site'
 import { useTheme } from './hooks/useTheme'
-import { softwareApplicationLd, faqLd } from './seo/structuredData'
+import { softwareApplicationLd, faqLd, organizationLd } from './seo/structuredData'
 
 const links = ['Toolkit', 'Use cases', 'Roadmap', 'Formats', 'FAQ']
 const anchor = (name: string) => '#' + name.toLowerCase().replace(' ', '-')
@@ -203,7 +204,7 @@ function Terrain() {
   return (
     <motion.figure {...reveal(0.12)} aria-label="Illustration of a map selection around a river valley">
       <img
-        src="/terrain.png"
+        src="/geodock-alpine-valley-terrain-map.png"
         width="1448"
         height="1086"
         fetchPriority="high"
@@ -313,7 +314,7 @@ function App() {
   const [open, toggle] = useState(false)
   const brand = (
     <a className="brand" href="#" onClick={() => toggle(false)}>
-      <Globe2 />
+      <AnimatedPinLogo />
       {site.name}
     </a>
   )
@@ -329,7 +330,7 @@ function App() {
   ))
   return (
     <MotionConfig reducedMotion="user">
-      <script type="application/ld+json">{JSON.stringify([softwareApplicationLd, faqLd(faq)])}</script>
+      <script type="application/ld+json">{JSON.stringify([softwareApplicationLd, organizationLd, faqLd(faq)])}</script>
       <a className="skip" href="#main">
         Skip to content
       </a>

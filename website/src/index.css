@@ -111,14 +111,9 @@ h3 {
   margin-right: auto;
   gap: 8px;
 }
-.brand svg {
-  background: #1464ef;
-  color: white;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  padding: 5px;
-  transform: rotate(-23deg);
+.brand .geo-pin-logo {
+  width: 40px;
+  height: 40px;
 }
 nav,
 footer {
@@ -661,4 +656,157 @@ pre code {
   from {
     transform: translateX(-8px);
   }
+}
+
+/* Animated pin logo — motion scaled to the element so it works at brand size */
+.geo-pin-logo {
+  --pin-ring: #4fb8f5;
+  display: block;
+  flex: none;
+  overflow: visible;
+  line-height: 0;
+}
+
+.geo-pin-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.geo-pin-logo .fb {
+  transform-box: fill-box;
+}
+
+.geo-pin-logo .tile {
+  opacity: 0;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.geo-pin-logo.is-playing .tile {
+  animation: geo-pin-tile-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+.geo-pin-logo.is-playing .t1 { animation-delay: 0.05s; }
+.geo-pin-logo.is-playing .t2 { animation-delay: 0.18s; }
+.geo-pin-logo.is-playing .t3 { animation-delay: 0.31s; }
+
+@keyframes geo-pin-tile-in {
+  from { opacity: 0; transform: translateY(40%) scale(0.6); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.geo-pin-logo.is-playing .tile.is-settled {
+  animation: geo-pin-tile-bob 4.2s ease-in-out infinite;
+  opacity: 1;
+}
+
+.geo-pin-logo.is-playing .t2.is-settled { animation-delay: 0.35s; }
+.geo-pin-logo.is-playing .t3.is-settled { animation-delay: 0.7s; }
+
+@keyframes geo-pin-tile-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8%); }
+}
+
+.geo-pin-logo .drop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+.geo-pin-logo.is-playing .drop {
+  animation: geo-pin-drop 0.95s cubic-bezier(0.3, 0, 0.4, 1) 0.6s forwards;
+}
+
+@keyframes geo-pin-drop {
+  0% { opacity: 0; transform: translateY(-130%) scale(0.9, 1.1); }
+  12% { opacity: 1; }
+  55% { opacity: 1; transform: translateY(0) scale(0.9, 1.1); }
+  68% { opacity: 1; transform: translateY(0) scale(1.14, 0.82); }
+  82% { opacity: 1; transform: translateY(-8%) scale(0.97, 1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+
+.geo-pin-logo .float {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.geo-pin-logo.is-playing .float {
+  animation: geo-pin-float 3s ease-in-out 1.7s infinite;
+}
+
+@keyframes geo-pin-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7%); }
+}
+
+.geo-pin-logo .shadow {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .shadow {
+  animation: geo-pin-shadow-in 0.6s ease-out 1.3s forwards, geo-pin-shadow-pulse 3s ease-in-out 1.9s infinite;
+}
+
+@keyframes geo-pin-shadow-in { to { opacity: 0.22; } }
+
+@keyframes geo-pin-shadow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.78); opacity: 0.12; }
+}
+
+.geo-pin-logo .ring {
+  fill: none;
+  stroke: var(--pin-ring);
+  stroke-width: 5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .ring { animation: geo-pin-ripple 2.6s ease-out infinite; }
+.geo-pin-logo.is-playing .r1 { animation-delay: 1.45s; }
+.geo-pin-logo.is-playing .r2 { animation-delay: 2.35s; }
+.geo-pin-logo.is-playing .r3 { animation-delay: 3.25s; }
+
+@keyframes geo-pin-ripple {
+  0% { opacity: 0.7; transform: scale(0.15); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.geo-pin-logo .dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.geo-pin-logo.is-playing .dot {
+  animation: geo-pin-dot 3s ease-in-out 1.7s infinite;
+}
+
+@keyframes geo-pin-dot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-pin-logo .tile,
+  .geo-pin-logo .drop {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .geo-pin-logo.is-playing .float,
+  .geo-pin-logo.is-playing .shadow,
+  .geo-pin-logo.is-playing .ring,
+  .geo-pin-logo.is-playing .dot {
+    animation: none !important;
+  }
+
+  .geo-pin-logo .shadow { opacity: 0.2; }
 }

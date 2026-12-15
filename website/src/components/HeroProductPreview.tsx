@@ -17,7 +17,7 @@ const HeroProductPreview = () => (
       animate={{ opacity: 1 }}
       transition={{ delay: 0.15 }}
     >
-      <img src="/logo.webp" alt="" width={28} height={28} className="size-7 rounded-lg" />
+      <img src="/geodock-logo.svg" alt="" width={28} height={28} className="size-7" />
       <span className="text-sm font-semibold text-fg">{site.name}</span>
       <span className="ml-auto rounded-md bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-meta uppercase">
         Preview
