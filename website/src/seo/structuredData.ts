@@ -44,5 +44,5 @@ export const organizationLd = {
   '@type': 'Organization',
   name: site.name,
   url: site.url,
-  logo: `${site.url}/logo.webp`,
+  logo: `${site.url}/geodock-logo-512.png`,
 }

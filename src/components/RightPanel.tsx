@@ -38,7 +38,7 @@ const RightPanel = () => {
             {/* Header */}
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">
               <div className="flex flex-row justify-center items-center">
-                <img src="/logo.webp" alt="" className="w-5 inline" />
+                <img src={`${import.meta.env.BASE_URL}geodock-logo.svg`} alt="" className="w-5 inline" />
                 <h1 className="p-0">GeoDock</h1>
               </div>
               <button
