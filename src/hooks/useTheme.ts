@@ -1,33 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useThemeStore, type Theme } from '../store/useThemeStore'
 
-type Theme = 'light' | 'dark'
+export type { Theme }
 
+/** Shared dark/light theme — backed by Zustand so every consumer stays in sync. */
 export const useTheme = () => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Check localStorage first
-    const saved = localStorage.getItem('theme') as Theme | null
-    if (saved) return saved
-
-    // Fall back to system preference
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-    return 'light'
-  })
-
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.setAttribute('data-theme', 'dark')
-    } else {
-      root.removeAttribute('data-theme')
-    }
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'))
-  }
-
+  const theme = useThemeStore(s => s.theme)
+  const setTheme = useThemeStore(s => s.setTheme)
+  const toggleTheme = useThemeStore(s => s.toggleTheme)
   return { theme, setTheme, toggleTheme }
 }
