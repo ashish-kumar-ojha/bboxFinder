@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Animated Pin Logo</title>
+<meta name="claude:search" content="An animated version of a location pin logo sitting on three map tiles. The pin drops in, lands with a squash, then floats while a ripple pulses on the map below. Has a replay button. Looks like a blue gradient app icon or map logo animation.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered stage holding the logo, a single replay control beneath it. */
+:root {
+  --bg: #ffffff;
+  --fg: #0f1f3d;
+  --muted: #5d6b85;
+  --accent: #1d5cff;
+  --ring: #2b8dff;
+  --btn-bg: #eef3ff;
+  --btn-border: #cddcff;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --fg: #e8eefc; --muted: #93a2c0; --accent: #5b8cff;
+    --ring: #4fb8f5; --btn-bg: #14203a; --btn-border: #27395f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --fg: #e8eefc; --muted: #93a2c0; --accent: #5b8cff;
+  --ring: #4fb8f5; --btn-bg: #14203a; --btn-border: #27395f; color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.stage { width: min(78vw, 520px); aspect-ratio: 1; }
+svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.controls { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+button {
+  font: 600 14px/1 var(--font-ui);
+  color: var(--accent);
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  padding: 11px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hint { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* ---------- animation ---------- */
+.fb { transform-box: fill-box; }
+
+.tile { opacity: 0; transform-origin: center; transform-box: fill-box; }
+.play .tile { animation: tileIn 0.7s cubic-bezier(.2,.9,.3,1.2) forwards; }
+.play .t1 { animation-delay: 0.05s; }
+.play .t2 { animation-delay: 0.18s; }
+.play .t3 { animation-delay: 0.31s; }
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(40px) scale(0.6); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* tiles breathe gently after settling */
+.play .tile.settled { animation: tileBob 4.2s ease-in-out infinite; opacity: 1; }
+.play .t2.settled { animation-delay: .35s; }
+.play .t3.settled { animation-delay: .7s; }
+@keyframes tileBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+.drop { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.play .drop { animation: drop 0.95s cubic-bezier(.3,0,.4,1) 0.6s forwards; }
+@keyframes drop {
+  0%   { opacity: 0; transform: translateY(-420px) scale(0.9, 1.1); }
+  12%  { opacity: 1; }
+  55%  { opacity: 1; transform: translateY(0) scale(0.9, 1.1); }
+  68%  { opacity: 1; transform: translateY(0) scale(1.14, 0.82); }
+  82%  { opacity: 1; transform: translateY(-26px) scale(0.97, 1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+.float { transform-box: fill-box; transform-origin: 50% 100%; }
+.play .float { animation: float 3s ease-in-out 1.7s infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+
+.shadow { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.play .shadow { animation: shadowIn .6s ease-out 1.3s forwards, shadowPulse 3s ease-in-out 1.9s infinite; }
+@keyframes shadowIn { to { opacity: .22; } }
+@keyframes shadowPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(0.78); opacity: .12; } }
+
+.ring { fill: none; stroke: var(--ring); stroke-width: 5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.play .ring { animation: ripple 2.6s ease-out infinite; }
+.play .r1 { animation-delay: 1.45s; }
+.play .r2 { animation-delay: 2.35s; }
+.play .r3 { animation-delay: 3.25s; }
+@keyframes ripple {
+  0%   { opacity: .7; transform: scale(0.15); }
+  100% { opacity: 0;  transform: scale(1); }
+}
+
+.dot { transform-box: fill-box; transform-origin: center; }
+.play .dot { animation: dotPulse 3s ease-in-out 1.7s infinite; }
+@keyframes dotPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .drop { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .play .float, .play .shadow, .play .ring, .play .dot { animation: none !important; }
+  .shadow { opacity: .2; }
+}
+</style>
+
+<div class="stage">
+  <svg id="logo" class="play" viewBox="140 230 960 820" role="img" aria-label="Location pin above three map tiles">
+    <defs>
+      <linearGradient id="gPin" x1="470" y1="330" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#1e9bff"/>
+        <stop offset="0.55" stop-color="#1a62ff"/>
+        <stop offset="1" stop-color="#1536e6"/>
+      </linearGradient>
+      <linearGradient id="gL" x1="270" y1="880" x2="560" y2="740" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#4f95fa"/>
+        <stop offset="1" stop-color="#70b8fc"/>
+      </linearGradient>
+      <linearGradient id="gB" x1="420" y1="940" x2="760" y2="920" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#4f95fa"/>
+        <stop offset="0.5" stop-color="#5ba8fc"/>
+        <stop offset="1" stop-color="#6bc3ff"/>
+      </linearGradient>
+      <linearGradient id="gR" x1="680" y1="880" x2="990" y2="780" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#4fb3f6"/>
+        <stop offset="1" stop-color="#66dcec"/>
+      </linearGradient>
+    </defs>
+
+    <!-- ripples on the map plane -->
+    <g>
+      <ellipse class="ring r1" cx="627" cy="830" rx="420" ry="150"/>
+      <ellipse class="ring r2" cx="627" cy="830" rx="420" ry="150"/>
+      <ellipse class="ring r3" cx="627" cy="830" rx="420" ry="150"/>
+    </g>
+
+    <!-- tiles -->
+    <path class="tile t1" fill="url(#gL)" d="M405 718 Q425 710 447 720 L545 775 Q556 782 545 790 L372 886 Q362 892 352 888 L272 849 Q258 838 259 820 Q260 806 275 798 Z"/>
+    <path class="tile t2" fill="url(#gB)" d="M552 824 Q568 816 584 824 Q600 838 618 850 L780 928 L660 982 Q612 1002 560 982 L408 912 Q398 906 404 902 Z"/>
+    <path class="tile t3" fill="url(#gR)" d="M710 772 L805 722 Q828 712 852 722 L980 802 Q998 815 995 833 Q993 845 975 855 L850 912 Q830 918 812 910 L672 836 Q664 830 670 824 Z"/>
+
+    <!-- shadow under the pin tip -->
+    <ellipse class="shadow" cx="627" cy="838" rx="70" ry="14" fill="#0b2a8a"/>
+
+    <!-- pin -->
+    <g class="drop">
+      <g class="float">
+        <path fill="url(#gPin)" fill-rule="evenodd" d="M627 322 C740 322 833 410 833 520 C833 590 790 650 745 705 L640 818 Q627 830 614 818 L510 700 C462 640 421 585 421 520 C421 410 514 322 627 322 Z M627 435 A88 86 0 1 0 627.01 435 Z"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="controls">
+  <button id="replay" type="button">Replay animation</button>
+  <span class="hint">Pin drops, lands, then floats over a pulsing map</span>
+</div>
+
+<script>
+(function () {
+  var svg = document.getElementById("logo");
+  var tiles = svg.querySelectorAll(".tile");
+  function settle() {
+    tiles.forEach(function (t, i) {
+      t.addEventListener("animationend", function onEnd(e) {
+        if (e.animationName !== "tileIn") return;
+        t.removeEventListener("animationend", onEnd);
+        t.classList.add("settled");
+      });
+    });
+  }
+  function play() {
+    svg.classList.remove("play");
+    tiles.forEach(function (t) { t.classList.remove("settled"); });
+    void svg.getBoundingClientRect();
+    svg.classList.add("play");
+    settle();
+  }
+  document.getElementById("replay").addEventListener("click", play);
+  settle();
+})();
+</script>
+
+</body></html>
