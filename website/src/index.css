@@ -23,6 +23,34 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 74px;
 }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html {
+    scrollbar-color: var(--blue) var(--soft);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: auto;
+    }
+    html::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    html::-webkit-scrollbar-track {
+      background: var(--soft);
+    }
+    html::-webkit-scrollbar-thumb {
+      border: 3px solid var(--soft);
+      border-radius: 999px;
+      background: linear-gradient(var(--blue), #078ba5) padding-box;
+    }
+    html::-webkit-scrollbar-thumb:hover {
+      border-width: 2px;
+    }
+    html::-webkit-scrollbar-thumb:active {
+      background: var(--blue);
+    }
+  }
+}
 body {
   margin: 0;
   color: var(--ink);
@@ -199,63 +227,8 @@ li {
   gap: 14px;
   margin-top: 33px;
 }
-figure {
-  position: relative;
-  margin: 0 -3% 0 1%;
-  filter: drop-shadow(0 23px 20px #13468020);
-}
-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.trace {
-  animation: draw 2s linear 2;
-}
-.pin {
-  animation: drop 1s ease-out;
-}
-.tag {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: absolute;
-  right: 4%;
-  top: 7%;
-  font: 600 clamp(10px, 1vw, 14px) monospace;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  padding: 10px 14px;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px #1939711c;
-  animation: drop 1.3s ease-out;
-}
-.tag svg,
 .strip svg {
   color: var(--blue);
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 65;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes drop {
-  from {
-    transform: translateY(-24px);
-    opacity: 0;
-  }
-  75% {
-    transform: translateY(3px);
-  }
 }
 .strip {
   border-block: 1px solid var(--line);
@@ -458,12 +431,8 @@ footer .wrap {
   h1 {
     font-size: clamp(33px, 9.2vw, 60px);
   }
-  .hero p,
-  figure {
+  .hero p {
     margin: auto;
-  }
-  figure {
-    width: min(100%, 530px);
   }
   .actions,
   .strip .wrap {
@@ -523,11 +492,6 @@ footer .wrap {
   footer .wrap {
     gap: 14px;
   }
-  .tag {
-    padding: 6px;
-    right: 0;
-    top: 1%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -538,33 +502,39 @@ footer .wrap {
   }
 }
 
-.progress {
-  position: absolute;
-  bottom: -1px;
-  height: 2px;
-  width: 100%;
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--blue), #1ccdde);
+.page-progress {
+  position: fixed;
+  z-index: 4;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--blue);
+  box-shadow: 0 4px 18px #10244224;
 }
-.scan,
-.signal {
-  opacity: 0;
+.page-progress svg:first-child {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.page-progress:is(:hover, :focus-visible) {
+  background: var(--soft);
+  color: var(--ink);
+}
+@media (max-width: 850px) {
+  footer {
+    padding-bottom: 80px;
+  }
 }
 pre code {
   display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scan {
-    animation: survey 1.65s 0.55s ease-in-out 2;
-  }
-  .signal {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: locate 1.15s 1s ease-out 3;
-  }
-  figure:hover .scan {
-    animation-name: rescan;
-  }
   .actions a,
   .primary,
   a svg,
@@ -616,42 +586,6 @@ pre code {
     opacity: 1;
   }
 }
-@keyframes survey {
-  0% {
-    transform: translateX(0);
-  }
-  15%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(410px);
-  }
-}
-@keyframes rescan {
-  0% {
-    transform: translateX(410px) scaleX(-1);
-    transform-origin: 120px 0;
-  }
-  15%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(0) scaleX(-1);
-    transform-origin: 120px 0;
-  }
-}
-@keyframes locate {
-  from {
-    opacity: 1;
-    transform: scale(0.45);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.5);
-  }
-}
 @keyframes nudge {
   from {
     transform: translateX(-8px);
@@ -688,13 +622,25 @@ pre code {
   animation: geo-pin-tile-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
 }
 
-.geo-pin-logo.is-playing .t1 { animation-delay: 0.05s; }
-.geo-pin-logo.is-playing .t2 { animation-delay: 0.18s; }
-.geo-pin-logo.is-playing .t3 { animation-delay: 0.31s; }
+.geo-pin-logo.is-playing .t1 {
+  animation-delay: 0.05s;
+}
+.geo-pin-logo.is-playing .t2 {
+  animation-delay: 0.18s;
+}
+.geo-pin-logo.is-playing .t3 {
+  animation-delay: 0.31s;
+}
 
 @keyframes geo-pin-tile-in {
-  from { opacity: 0; transform: translateY(40%) scale(0.6); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(40%) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .geo-pin-logo.is-playing .tile.is-settled {
@@ -702,12 +648,21 @@ pre code {
   opacity: 1;
 }
 
-.geo-pin-logo.is-playing .t2.is-settled { animation-delay: 0.35s; }
-.geo-pin-logo.is-playing .t3.is-settled { animation-delay: 0.7s; }
+.geo-pin-logo.is-playing .t2.is-settled {
+  animation-delay: 0.35s;
+}
+.geo-pin-logo.is-playing .t3.is-settled {
+  animation-delay: 0.7s;
+}
 
 @keyframes geo-pin-tile-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8%); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8%);
+  }
 }
 
 .geo-pin-logo .drop {
@@ -721,12 +676,29 @@ pre code {
 }
 
 @keyframes geo-pin-drop {
-  0% { opacity: 0; transform: translateY(-130%) scale(0.9, 1.1); }
-  12% { opacity: 1; }
-  55% { opacity: 1; transform: translateY(0) scale(0.9, 1.1); }
-  68% { opacity: 1; transform: translateY(0) scale(1.14, 0.82); }
-  82% { opacity: 1; transform: translateY(-8%) scale(0.97, 1.04); }
-  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+  0% {
+    opacity: 0;
+    transform: translateY(-130%) scale(0.9, 1.1);
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(0.9, 1.1);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14, 0.82);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(-8%) scale(0.97, 1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
 }
 
 .geo-pin-logo .float {
@@ -739,8 +711,13 @@ pre code {
 }
 
 @keyframes geo-pin-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7%); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7%);
+  }
 }
 
 .geo-pin-logo .shadow {
@@ -750,14 +727,26 @@ pre code {
 }
 
 .geo-pin-logo.is-playing .shadow {
-  animation: geo-pin-shadow-in 0.6s ease-out 1.3s forwards, geo-pin-shadow-pulse 3s ease-in-out 1.9s infinite;
+  animation:
+    geo-pin-shadow-in 0.6s ease-out 1.3s forwards,
+    geo-pin-shadow-pulse 3s ease-in-out 1.9s infinite;
 }
 
-@keyframes geo-pin-shadow-in { to { opacity: 0.22; } }
+@keyframes geo-pin-shadow-in {
+  to {
+    opacity: 0.22;
+  }
+}
 
 @keyframes geo-pin-shadow-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(0.78); opacity: 0.12; }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.78);
+    opacity: 0.12;
+  }
 }
 
 .geo-pin-logo .ring {
@@ -769,14 +758,28 @@ pre code {
   transform-origin: center;
 }
 
-.geo-pin-logo.is-playing .ring { animation: geo-pin-ripple 2.6s ease-out infinite; }
-.geo-pin-logo.is-playing .r1 { animation-delay: 1.45s; }
-.geo-pin-logo.is-playing .r2 { animation-delay: 2.35s; }
-.geo-pin-logo.is-playing .r3 { animation-delay: 3.25s; }
+.geo-pin-logo.is-playing .ring {
+  animation: geo-pin-ripple 2.6s ease-out infinite;
+}
+.geo-pin-logo.is-playing .r1 {
+  animation-delay: 1.45s;
+}
+.geo-pin-logo.is-playing .r2 {
+  animation-delay: 2.35s;
+}
+.geo-pin-logo.is-playing .r3 {
+  animation-delay: 3.25s;
+}
 
 @keyframes geo-pin-ripple {
-  0% { opacity: 0.7; transform: scale(0.15); }
-  100% { opacity: 0; transform: scale(1); }
+  0% {
+    opacity: 0.7;
+    transform: scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 .geo-pin-logo .dot {
@@ -789,8 +792,13 @@ pre code {
 }
 
 @keyframes geo-pin-dot {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -808,5 +816,7 @@ pre code {
     animation: none !important;
   }
 
-  .geo-pin-logo .shadow { opacity: 0.2; }
+  .geo-pin-logo .shadow {
+    opacity: 0.2;
+  }
 }

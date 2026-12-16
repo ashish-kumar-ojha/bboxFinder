@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { motion, MotionConfig, useReducedMotion, useScroll } from 'framer-motion'
+import { motion, MotionConfig, useScroll, useTransform } from 'framer-motion'
 import {
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   ArrowLeftRight,
   BoxSelect,
@@ -12,7 +13,6 @@ import {
   FileJson,
   Globe2,
   Layers,
-  MapPinned,
   Menu,
   Moon,
   Ruler,
@@ -28,6 +28,7 @@ import {
   Map,
 } from 'lucide-react'
 
+import { ToolGlobe, ConversionFlow } from './components/GeoVisuals'
 import { PolicyPage, PolicyLinks } from './components/PolicyPage'
 import { policies } from './policies'
 import AnimatedPinLogo from './components/AnimatedPinLogo'
@@ -202,69 +203,6 @@ function Formats() {
     </section>
   )
 }
-function Terrain() {
-  return (
-    <motion.figure {...reveal(0.12)} aria-label="Illustration of a map selection around a river valley">
-      <img
-        src="/geodock-alpine-valley-terrain-map.png"
-        width="1448"
-        height="1086"
-        fetchPriority="high"
-        alt="Alpine valley above contour and coordinate layers"
-      />
-      <svg className="overlay" viewBox="0 0 600 450" aria-hidden="true">
-        <defs>
-          <clipPath id="survey">
-            <path d="M166 174L333 106L481 176L312 255Z" />
-          </clipPath>
-          <linearGradient id="beam">
-            <stop stopColor="#33eaff" stopOpacity="0" />
-            <stop offset="1" stopColor="#74faff" stopOpacity=".65" />
-          </linearGradient>
-        </defs>
-        <g clipPath="url(#survey)">
-          <g className="scan">
-            <rect x="80" y="100" width="80" height="160" fill="url(#beam)" />
-            <path d="M160 100V260" stroke="white" strokeWidth="2" />
-          </g>
-        </g>
-        <path
-          className="trace"
-          d="M166 174L333 106L481 176L312 255Z"
-          stroke="#fff"
-          strokeWidth="3"
-          strokeDasharray="8 5"
-          fill="#006afa44"
-        />
-        {[
-          [166, 174],
-          [333, 106],
-          [481, 176],
-          [312, 255],
-        ].map(([x, y]) => (
-          <circle key={x} cx={x} cy={y} r="6" fill="white" stroke="#1464f6" strokeWidth="3" />
-        ))}
-        <g transform="translate(355 182)">
-          <ellipse className="signal" rx="20" ry="8" stroke="white" strokeWidth="2" fill="none" />
-          <ellipse rx="20" ry="8" fill="#fff9" />
-          <g className="pin">
-            <path
-              d="M0 0 Q-23 -24 -23 -38 A23 23 0 1 1 23 -38 Q23 -24 0 0"
-              fill="#1262f6"
-              stroke="white"
-              strokeWidth="3"
-            />
-            <circle cy="-38" r="8" fill="white" />
-          </g>
-        </g>
-      </svg>
-      <span className="tag">
-        <MapPinned />
-        46.5197° N &nbsp; 8.0522° E
-      </span>
-    </motion.figure>
-  )
-}
 function Cases() {
   const [i, set] = useState(0)
   const [Icon, , title, ...steps] = cases[i]
@@ -312,7 +250,7 @@ function Cases() {
 const page = policies.find(p => location.pathname.replace(/\/index\.html$|\/$/, '') === '/' + p.slug)
 function App() {
   const { scrollYProgress } = useScroll()
-  const reduced = useReducedMotion()
+  const progressVisibility = useTransform(scrollYProgress, value => (value > 0.01 ? 'visible' : 'hidden'))
   const { theme, toggleTheme } = useTheme()
   const [open, toggle] = useState(false)
   const brand = (
@@ -344,7 +282,6 @@ function App() {
           if (e.key === 'Escape') toggle(false)
         }}
       >
-        {!reduced && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }} />}
         <div className="wrap">
           {brand}
           <nav className={open ? 'open' : ''}>{navigation}</nav>
@@ -384,7 +321,7 @@ function App() {
                     </a>
                   </div>
                 </motion.div>
-                <Terrain />
+                <ToolGlobe />
               </div>
             </div>
             <div className="strip">
@@ -423,6 +360,7 @@ function App() {
                 ))}
               </div>
             </section>
+            <ConversionFlow />
             <Cases />
             <FieldGuide />
             <Formats />
@@ -454,7 +392,6 @@ function App() {
         )}
       </main>
       <footer>
-        {!reduced && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }} />}
         <div className="wrap">
           {brand}
           {navigation}
@@ -466,6 +403,26 @@ function App() {
           <PolicyLinks current={page} />
         </div>
       </footer>
+      <motion.a
+        href="#main"
+        className="page-progress"
+        aria-label="Back to top"
+        title="Back to top"
+        style={{ visibility: progressVisibility }}
+      >
+        <svg viewBox="0 0 48 48" fill="none" strokeWidth="3" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" stroke="var(--line)" />
+          <motion.circle
+            cx="24"
+            cy="24"
+            r="22"
+            stroke="currentColor"
+            strokeLinecap="round"
+            style={{ pathLength: scrollYProgress }}
+          />
+        </svg>
+        <ArrowUp aria-hidden="true" />
+      </motion.a>
     </MotionConfig>
   )
 }
