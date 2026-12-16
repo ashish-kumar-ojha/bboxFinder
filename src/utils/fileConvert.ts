@@ -1,3 +1,5 @@
+import { parseLayer } from './layerData.ts'
+
 export type GeoFormat = 'geojson' | 'kml' | 'wkt' | 'gpx' | 'csv'
 
 export const GEO_FORMATS: { id: GeoFormat; label: string; ext: string }[] = [
@@ -37,7 +39,7 @@ function parseCoordPair(raw: string): LngLat | null {
 }
 
 function xmlEscape(value: string) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 function coordText(points: LngLat[]) {
@@ -124,81 +126,6 @@ function parseGeoJSON(text: string): SimpleFeature[] {
   throw new Error('Unrecognized GeoJSON')
 }
 
-function kmlCoordinates(node: Element): LngLat[] {
-  const text = node.querySelector(':scope > coordinates')?.textContent ?? ''
-  return text
-    .trim()
-    .split(/\s+/)
-    .map(token => {
-      const [lng, lat] = token.split(',')
-      const pair = parseCoordPair(`${lng ?? ''} ${lat ?? ''}`)
-      return pair
-    })
-    .filter((pair): pair is LngLat => pair !== null)
-}
-
-function kmlGeometry(node: Element, name?: string): SimpleFeature[] {
-  const tag = node.localName
-  if (tag === 'Point') {
-    const point = kmlCoordinates(node)[0]
-    return point ? [{ geometry: { type: 'Point', coordinates: point }, name }] : []
-  }
-  if (tag === 'LineString') {
-    const line = kmlCoordinates(node)
-    return line.length ? [{ geometry: { type: 'LineString', coordinates: line }, name }] : []
-  }
-  if (tag === 'Polygon') {
-    const rings = [...node.querySelectorAll('LinearRing')].map(ring => kmlCoordinates(ring)).filter(ring => ring.length)
-    return rings.length ? [{ geometry: { type: 'Polygon', coordinates: rings }, name }] : []
-  }
-  if (tag === 'MultiGeometry') {
-    return [...node.children].flatMap(child => kmlGeometry(child as Element, name))
-  }
-  return []
-}
-
-function parseKml(text: string): SimpleFeature[] {
-  const doc = new DOMParser().parseFromString(text, 'text/xml')
-  if (doc.querySelector('parsererror')) throw new Error('Invalid KML')
-  const placemarks = [...doc.getElementsByTagName('Placemark')]
-  const features = placemarks.flatMap(placemark => {
-    const name = placemark.querySelector(':scope > name')?.textContent?.trim() || undefined
-    return [...placemark.children].flatMap(child => kmlGeometry(child as Element, name))
-  })
-  if (!features.length) throw new Error('No KML placemarks found')
-  return features
-}
-
-function parseGpx(text: string): SimpleFeature[] {
-  const doc = new DOMParser().parseFromString(text, 'text/xml')
-  if (doc.querySelector('parsererror')) throw new Error('Invalid GPX')
-  const features: SimpleFeature[] = []
-
-  for (const wpt of doc.getElementsByTagName('wpt')) {
-    const lat = num(wpt.getAttribute('lat') ?? '')
-    const lng = num(wpt.getAttribute('lon') ?? '')
-    if (lat === null || lng === null) continue
-    features.push({
-      geometry: { type: 'Point', coordinates: [lng, lat] },
-      name: wpt.querySelector('name')?.textContent?.trim() || undefined,
-    })
-  }
-
-  for (const trk of doc.getElementsByTagName('trk')) {
-    const name = trk.querySelector(':scope > name')?.textContent?.trim() || undefined
-    const points: LngLat[] = []
-    for (const pt of trk.getElementsByTagName('trkpt')) {
-      const lat = num(pt.getAttribute('lat') ?? '')
-      const lng = num(pt.getAttribute('lon') ?? '')
-      if (lat !== null && lng !== null) points.push([lng, lat])
-    }
-    if (points.length) features.push({ geometry: { type: 'LineString', coordinates: points }, name })
-  }
-
-  if (!features.length) throw new Error('No GPX waypoints or tracks found')
-  return features
-}
-
 function parseWktBody(body: string, type: SimpleGeometry['type']): SimpleFeature | null {
   if (type === 'Point') {
     const point = parseCoordPair(body)
@@ -249,32 +176,6 @@ function parseWkt(text: string): SimpleFeature[] {
   return features
 }
 
-function parseCsv(text: string): SimpleFeature[] {
-  const rows = text
-    .trim()
-    .split(/\r?\n/)
-    .map(row => row.split(',').map(cell => cell.trim()))
-    .filter(row => row.some(Boolean))
-  if (!rows.length) throw new Error('Empty CSV')
-
-  const header = rows[0].map(cell => cell.toLowerCase())
-  const lngIndex = header.findIndex(cell => ['lng', 'lon', 'long', 'longitude', 'x'].includes(cell))
-  const latIndex = header.findIndex(cell => ['lat', 'latitude', 'y'].includes(cell))
-  const hasHeader = lngIndex >= 0 && latIndex >= 0
-  const data = hasHeader ? rows.slice(1) : rows
-  const lngCol = hasHeader ? lngIndex : 0
-  const latCol = hasHeader ? latIndex : 1
-
-  const features = data.flatMap(row => {
-    const lng = num(row[lngCol] ?? '')
-    const lat = num(row[latCol] ?? '')
-    if (lng === null || lat === null) return []
-    return [{ geometry: { type: 'Point' as const, coordinates: [lng, lat] as LngLat } }]
-  })
-  if (!features.length) throw new Error('No coordinate rows found in CSV')
-  return features
-}
-
 export function detectGeoFormat(text: string, filename?: string): GeoFormat | null {
   const ext = filename?.split('.').pop()?.toLowerCase()
   if (ext === 'geojson' || ext === 'json') return 'geojson'
@@ -290,25 +191,6 @@ export function detectGeoFormat(text: string, filename?: string): GeoFormat | nu
   if (/^(multi)?(point|linestring|polygon)\b/.test(sample)) return 'wkt'
   if (sample.includes(',') && /lat|lng|lon/.test(sample)) return 'csv'
   return null
-}
-
-function parseFeatures(text: string, format: GeoFormat): SimpleFeature[] {
-  const trimmed = text.trim()
-  if (!trimmed) throw new Error('Nothing to convert')
-  switch (format) {
-    case 'geojson':
-      return parseGeoJSON(trimmed)
-    case 'kml':
-      return parseKml(trimmed)
-    case 'gpx':
-      return parseGpx(trimmed)
-    case 'wkt':
-      return parseWkt(trimmed)
-    case 'csv':
-      return parseCsv(trimmed)
-    default:
-      return []
-  }
 }
 
 function toWkt(geometry: SimpleGeometry) {
@@ -401,7 +283,10 @@ function toCsv(features: SimpleFeature[]) {
 }
 
 export function convertGeoFile(text: string, from: GeoFormat, to: GeoFormat) {
-  const features = parseFeatures(text, from)
+  if (!text.trim()) throw new Error('Nothing to convert')
+  const normalized = from === 'wkt' ? null : parseLayer(text, from)
+  if (normalized && to === 'geojson') return JSON.stringify(normalized, null, 2)
+  const features = normalized ? parseGeoJSON(JSON.stringify(normalized)) : parseWkt(text.trim())
   if (!features.length) throw new Error('No geometries found')
 
   switch (to) {

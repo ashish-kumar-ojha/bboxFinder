@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type SidebarSection = 'draw' | 'convert' | 'plot' | 'tips' | 'settings'
+export type SidebarSection = 'draw' | 'convert' | 'layers' | 'tips' | 'settings'
 
 const CONTENT_OPEN_KEY = 'geoenvelope-content-open'
 const LEGACY_COLLAPSED_KEY = 'geoenvelope-sidebar-collapsed'

@@ -6,6 +6,7 @@ import { useAppStore } from '../store/useAppStore'
 
 import { configureSmoothZoom, SMOOTH_ZOOM_MAP_OPTIONS } from './configureSmoothZoom'
 import { getBasemapStyle, type BasemapId } from './basemap'
+import { bindLayers } from './importedLayers'
 import { createTerraDraw } from './createTerraDraw'
 import { onDrawChange, syncShapesFromDraw } from './drawStoreSync'
 import { mapController } from './MapController'
@@ -22,6 +23,7 @@ const MapInitializer = () => {
     if (!containerRef.current) return
 
     let cancelled = false
+    let unbindLayers: (() => void) | undefined
     let draw: ReturnType<typeof createTerraDraw> | null = null
     let mapReady = false
     let queuedBasemap: BasemapId | null = null
@@ -54,6 +56,7 @@ const MapInitializer = () => {
       if (cancelled) return
 
       mapController.setMap(map)
+      unbindLayers = bindLayers(map)
       mapReady = true
       draw = createTerraDraw(map)
       mapController.setDraw(draw)
@@ -79,6 +82,7 @@ const MapInitializer = () => {
 
     return () => {
       cancelled = true
+      unbindLayers?.()
       mapReady = false
       window.removeEventListener(BASEMAP_CHANGE_EVENT, onBasemapChange)
       if (draw) {

@@ -50,7 +50,7 @@ const tools = [
     'Convert files',
     'Upload a file or paste its contents. Choose a target format, then copy or download the result.',
   ],
-  [Layers, 'Plot GeoJSON', 'Drop a GeoJSON file into Plot to see points, lines and polygons against a basemap.'],
+  [Layers, 'Map layers', 'Drop files onto the map, match CSV coordinates and inspect attributes and bounds.'],
   [Ruler, 'Measure distances', 'Find a place, mark locations and use the ruler to check distances between points.'],
 ] as const
 const cases = [
@@ -68,7 +68,7 @@ const cases = [
     'Check delivery locations',
     'Prepare a CSV with name, longitude and latitude columns.',
     'Convert it to GeoJSON and download the result.',
-    'Open the file in Plot and look for stops outside your service area.',
+    'Open the file in Layers and look for stops outside your service area.',
   ],
   [
     Building2,
@@ -106,7 +106,7 @@ const cases = [
 const faq = [
   [
     'How do I check the sample stations?',
-    'Download the sample CSV in Roadmap. In Convert, choose CSV as the source and GeoJSON as the output. Download the result and open it in Plot. Look for the easternmost of the three points. It sits in San Francisco Bay instead of at the Ferry Building. CSV conversion keeps coordinates but drops station names.',
+    'Download the sample CSV in Roadmap. In Convert, choose CSV as the source and GeoJSON as the output. Download the result and open it in Layers. Look for the easternmost of the three points. It sits in San Francisco Bay instead of at the Ferry Building. Expand Bounds & attributes to check the station names.',
   ],
   [
     'How do I keep a study area?',
@@ -118,7 +118,7 @@ const faq = [
   ],
   [
     'Which files can I plot directly?',
-    'Plot reads GeoJSON files with a .geojson or .json extension. For CSV, KML, WKT or GPX, use Convert first and download a GeoJSON file.',
+    'Layers reads GeoJSON, CSV, KML, GPX and zipped shapefiles. For WKT, use Preview in Layers from Convert.',
   ],
   [
     'Will conversion preserve every attribute?',

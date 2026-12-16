@@ -6,7 +6,7 @@ import { SIDEBAR_CONTENT_WIDTH_PX, SIDEBAR_RAIL_WIDTH_PX } from './sidebarLayout
 import { SECTION_TITLES } from './sidebarNav'
 import ConvertPanel from './panels/ConvertPanel'
 import DrawPanel from './panels/DrawPanel'
-import PlotPanel from './panels/PlotPanel'
+import LayersPanel from './panels/LayersPanel'
 import SettingsPanel from './panels/SettingsPanel'
 import TipsPanel from './panels/TipsPanel'
 
@@ -30,8 +30,8 @@ function SectionBody({
       return <DrawPanel drawTools={drawTools} shapeActions={shapeActions} />
     case 'convert':
       return <ConvertPanel />
-    case 'plot':
-      return <PlotPanel />
+    case 'layers':
+      return <LayersPanel />
     case 'tips':
       return <TipsPanel />
     case 'settings':
@@ -60,7 +60,7 @@ const SidebarContent = ({ open, drawTools, shapeActions }: SidebarContentProps) 
       }`}
     >
       <header className="flex h-16 shrink-0 items-center border-b border-border px-2 font-display text-xl font-semibold tracking-tight">
-        Geo<span className="text-accent">Envelope</span>
+        Geo<span className="text-accent">Dock</span>
       </header>
 
       <div key={section} className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5">
