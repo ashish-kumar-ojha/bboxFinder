@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { TerraDraw, GeoJSONStoreFeatures } from 'terra-draw'
 
 import { bboxFromCoordinates } from '../utils/bbox'
-import { useAppStore } from '../store/useAppStore'
+import { useAppStore, type DrawnShape } from '../store/useAppStore'
 import { useMapToolsStore } from '../store/useMapToolsStore'
 import type { Area } from '../utils/study'
 
@@ -10,29 +10,42 @@ import { deactivateDrawTool } from './toolRuntime'
 import { mapController } from './MapController'
 
 export const useHistory = create<{ count: number }>(() => ({ count: 0 }))
-const history: Area[][] = []
+type Snapshot = Area & { id?: string; hidden?: boolean }
+const history: Snapshot[][] = []
 let restoring = false
 let lastEdit = 0
 
-function remember(previous: Area[]) {
+function remember(previous: Snapshot[]) {
   history.push(previous)
   if (history.length > 30) history.shift()
   useHistory.setState({ count: history.length })
 }
 
-export function syncShapesFromDraw(draw: TerraDraw) {
-  const shapes = draw.getSnapshot().flatMap(feature => {
+export function syncShapesFromDraw(draw: TerraDraw, order: Snapshot[] = useAppStore.getState().shapes) {
+  const visible = draw.getSnapshot().flatMap(feature => {
     if (feature.geometry.type !== 'Polygon' || feature.properties.currentlyDrawing) return []
     const coordinates = feature.geometry.coordinates
     return [
       {
         id: String(feature.id),
         mode: String(feature.properties.mode),
+        name: typeof feature.properties.areaName === 'string' ? feature.properties.areaName : undefined,
         ring: coordinates[0],
         bbox: bboxFromCoordinates(coordinates),
       },
     ]
   })
+  // Hidden areas stay in the project but outside TerraDraw's hit testing.
+  const remaining = new Map(visible.map(s => [s.id, s]))
+  const shapes: DrawnShape[] = []
+  for (const area of order) {
+    if (!area.id) continue
+    const current = remaining.get(area.id)
+    if (current) shapes.push(current)
+    else if (area.hidden) shapes.push({ ...area, id: area.id, bbox: bboxFromCoordinates([area.ring]) })
+    remaining.delete(area.id)
+  }
+  shapes.push(...remaining.values())
   const state = useAppStore.getState()
   const prev = state.shapes
   if (!restoring && JSON.stringify(prev) !== JSON.stringify(shapes)) {
@@ -55,24 +68,28 @@ export function idle() {
   deactivateDrawTool()
 }
 
-export function loadAreas(areas: Area[], undo = false) {
+export function loadAreas(areas: Snapshot[], undo = false) {
   const draw = mapController.getDraw()
   idle()
   const previous = useAppStore.getState().shapes
   const backup = draw.getSnapshot()
-  const features: GeoJSONStoreFeatures[] = areas.map(({ mode, ring }) => ({
-    type: 'Feature',
-    id: crypto.randomUUID(),
-    properties: { mode },
-    geometry: { type: 'Polygon', coordinates: [ring] },
-  }))
+  const features: GeoJSONStoreFeatures[] = areas
+    .filter(a => !a.hidden)
+    .map(
+      ({ mode, ring, name, id }): GeoJSONStoreFeatures => ({
+        type: 'Feature',
+        id: id ?? crypto.randomUUID(),
+        properties: name ? { mode, areaName: name } : { mode },
+        geometry: { type: 'Polygon', coordinates: [ring] },
+      }),
+    )
   restoring = true
   try {
     draw.clear()
     const results = features.length ? draw.addFeatures(features) : []
     if (results.some(r => !r.valid)) throw new Error('Unsupported geometry')
     if (!undo) remember(previous)
-    syncShapesFromDraw(draw)
+    syncShapesFromDraw(draw, areas)
   } catch (err) {
     draw.clear()
     if (backup.length) draw.addFeatures(backup)

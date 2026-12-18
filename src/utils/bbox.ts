@@ -142,3 +142,15 @@ export function parseEnvelope(raw: string): [number, number, number, number] | n
     return null
   }
 }
+
+export const extensions: Record<BBoxFormatId, string> = {
+  'array-lnglat': 'json',
+  'array-latlng': 'json',
+  object: 'json',
+  wkt: 'wkt',
+  'geojson-bbox': 'json',
+  'geojson-polygon': 'geojson',
+  leaflet: 'json',
+  csv: 'csv',
+  postgis: 'sql',
+}

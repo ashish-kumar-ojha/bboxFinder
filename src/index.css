@@ -60,6 +60,13 @@ button:disabled { opacity: .5; }
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
 
 .geo-sidebar-rail, .geo-sidebar-panel {
   background: var(--color-sidebar);
@@ -80,6 +87,20 @@ button:disabled { opacity: .5; }
   border-radius: 12px;
 }
 .map-dock { display: flex; flex-direction: column; gap: 3px; padding: 4px; }
+.geo-search {
+  left: 4.75rem;
+  right: 4.75rem;
+  width: auto;
+}
+@media (min-width: 768px) {
+  .geo-search {
+    right: auto;
+    width: min(400px, calc(100vw - var(--map-left) - 5.75rem));
+    left: calc(
+      var(--map-left) + max(1rem, (100vw - var(--map-left) - 5.75rem - min(400px, 100vw - var(--map-left) - 5.75rem)) / 2)
+    );
+  }
+}
 .map-dock button:focus-visible { outline-offset: -2px; }
 .maplibregl-ctrl-scale {
   background: var(--color-sidebar) !important;
@@ -277,4 +298,118 @@ kbd {
   }
 
   .geo-pin-logo .shadow { opacity: 0.2; }
+}
+
+/* Selects share the map palette. Older engines keep the system option picker. */
+#root select {
+  appearance: none;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  padding: 8px 30px 8px 10px;
+  background: var(--color-surface-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23798ba6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px center / 16px no-repeat;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  transition: border-color .15s, box-shadow .15s;
+}
+#root select.compact {
+  padding: 3px 21px 3px 6px;
+  background-position: right 4px center;
+  background-size: 13px;
+  border-radius: 7px;
+  color: var(--color-accent);
+}
+#root select:enabled:hover { border-color: var(--color-text-muted); }
+#root select:disabled { opacity: .55; cursor: not-allowed; }
+#root select:is(:focus-visible, :open) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-light-accent);
+  outline-offset: 1px;
+}
+#root select option {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+}
+#root select option:disabled { color: var(--color-text-muted); }
+
+@supports (appearance: base-select) {
+  #root select, #root select::picker(select) { appearance: base-select; }
+  #root select, #root select.compact {
+    background-image: none;
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #root select::picker-icon {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    margin-top: -5px;
+    border-right: 1.6px solid var(--color-text-muted);
+    border-bottom: 1.6px solid var(--color-text-muted);
+    transform: rotate(45deg);
+  }
+  #root select.compact::picker-icon { right: 8px; }
+  #root select:open::picker-icon {
+    border-color: var(--color-accent);
+    transform: translateY(3px) rotate(225deg);
+  }
+  #root select::picker(select) {
+    margin-block: 5px;
+    min-width: min(max(anchor-size(width), 144px), 90vw);
+    max-width: calc(100vw - 16px);
+    max-height: min(320px, 48dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: 0 8px 28px #07122526, 0 2px 6px #07122514;
+  }
+  #root select.compact::picker(select) { min-width: 92px; }
+  #root select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font: 500 12px/18px var(--font-sans);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  #root select option:enabled:hover { background: var(--color-surface); }
+  #root select option:enabled:checked {
+    background: var(--color-light-accent);
+    color: var(--color-accent);
+  }
+  #root select option:focus-visible { outline-offset: -2px; }
+  #root select option:disabled { opacity: .6; cursor: not-allowed; }
+  #root select option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    margin-left: auto;
+    margin-right: 4px;
+    width: 6px;
+    height: 11px;
+    transform: translateY(-1px) rotate(45deg);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+  }
+  @media (pointer: coarse) {
+    #root select option { min-height: 44px; }
+  }
 }

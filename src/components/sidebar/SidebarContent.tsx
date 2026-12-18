@@ -1,3 +1,5 @@
+import { Scan } from 'lucide-react'
+
 import type { useDrawTools } from '../../hooks/useDrawTools'
 import type { ShapeActions } from '../../hooks/useShapeActions'
 import { useSidebarStore, type SidebarSection } from '../../store/useSidebarStore'
@@ -63,12 +65,16 @@ const SidebarContent = ({ open, drawTools, shapeActions }: SidebarContentProps) 
         Geo<span className="text-accent">Dock</span>
       </header>
 
-      <div key={section} className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">{meta.title}</h1>
-        <p className="mt-1 mb-6 text-[13px] leading-5 text-text-muted">{meta.description}</p>
+      <div key={section} className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <h1 className="font-display mb-3 flex items-center gap-2 text-xl font-semibold tracking-tight">
+          {section === 'draw' && <Scan size={21} className="text-accent" />}
+          {meta.title}
+        </h1>
+        {meta.description && <p className="mt-1 mb-6 text-[13px] leading-5 text-text-muted">{meta.description}</p>}
         <SectionBody section={section} drawTools={drawTools} shapeActions={shapeActions} />
       </div>
-      <footer className="flex items-center justify-between border-t border-border px-4 py-4 text-xs text-text-muted">
+      <div id="bbox-copy" />
+      <footer className="flex items-center justify-between border-t border-border px-4 py-2 text-xs text-text-muted">
         <span className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-secondary" />
           WGS 84

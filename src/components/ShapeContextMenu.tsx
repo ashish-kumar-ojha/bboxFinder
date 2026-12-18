@@ -1,187 +1,207 @@
-import { useEffect, useRef, useState } from 'react'
-import { Copy, Check } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Copy, Download, Scan, Shapes, Trash2, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 
 import { mapController } from '../map/MapController'
+import { loadAreas } from '../map/drawStoreSync'
+import { areaColor } from '../map/createTerraDraw'
 import { useAppStore } from '../store/useAppStore'
-import {
-  bboxFromCoordinates,
-  BOUNDS_WARNING,
-  BBOX_FORMATS,
-  formatBBox,
-  type BBox,
-  type BBoxFormatId,
-} from '../utils/bbox'
+import { BBOX_FORMATS, BOUNDS_WARNING, extensions, formatBBox } from '../utils/bbox'
+import { downloadShape, original } from '../utils/study'
 import { onSuccessSound } from '../utils/feedback_sounds'
+
+import ShapeFormat from './ShapeFormat'
+import { areaName, DRAW_TOOLS } from './sidebar/drawToolConfig'
 
 interface MenuState {
   x: number
   y: number
   shapeId: string
-  mode: string
-  bbox: BBox
 }
 
-function clampPosition(x: number, y: number, width: number, height: number) {
-  const pad = 8
-  const maxX = window.innerWidth - width - pad
-  const maxY = window.innerHeight - height - pad
-  return {
-    x: Math.max(pad, Math.min(x, maxX)),
-    y: Math.max(pad, Math.min(y, maxY)),
-  }
-}
-
-const ShapeContextMenu = () => {
+export default function ShapeContextMenu() {
   const [menu, setMenu] = useState<MenuState | null>(null)
-  const [copiedFormat, setCopiedFormat] = useState<BBoxFormatId | null>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
-  const setSelectedShapeId = useAppStore(s => s.setSelectedShapeId)
+  const ref = useRef<HTMLDivElement>(null)
+  const shapes = useAppStore(s => s.shapes)
+  const index = shapes.findIndex(s => s.id === menu?.shapeId && !s.hidden)
+  const shape = shapes[index]
+  const geometry = useAppStore(s => s.originalMode)
+  const format = useAppStore(s => s.format)
+  const originalFormat = useAppStore(s => s.originalFormat)
+  const precision = useAppStore(s => s.precision)
 
   useEffect(() => {
-    const handleContextMenu = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      const onMap = target.closest('[data-map-container]') || target.closest('.maplibregl-canvas')
-      const onUi =
-        target.closest('[data-ui-element]') ||
-        target.closest('button') ||
-        target.closest('input') ||
-        target.closest('select')
-
-      if (!onMap || onUi) return
-
-      let draw
-      try {
-        draw = mapController.getDraw()
-      } catch {
+    function open(e: MouseEvent) {
+      if (
+        !(e.target instanceof Element) ||
+        !e.target.closest('.maplibregl-canvas') ||
+        e.target.closest('[data-ui-element]')
+      )
         return
-      }
-
-      const hits = draw.getFeaturesAtPointerEvent(e, {
-        ignoreCurrentlyDrawing: true,
-        ignoreCoordinatePoints: true,
-        ignoreClosingPoints: true,
-        ignoreSnappingPoints: true,
-      })
-      const feature = hits.find(f => f.geometry.type === 'Polygon')
-      if (!feature) {
-        // Empty map right-click: suppress browser menu, show nothing.
-        e.preventDefault()
-        setMenu(null)
-        return
-      }
-
       e.preventDefault()
-
-      const coords =
-        feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : feature.geometry.coordinates[0]
-      const bbox = bboxFromCoordinates(coords as number[][][])
-      if (!bbox) {
-        toast.error(BOUNDS_WARNING)
-        setMenu(null)
-        return
-      }
-
-      const shapeId = String(feature.id)
-      setSelectedShapeId(shapeId)
-      setCopiedFormat(null)
-      setMenu({
-        x: e.clientX,
-        y: e.clientY,
-        shapeId,
-        mode: String(feature.properties?.mode ?? 'polygon'),
-        bbox,
-      })
-    }
-
-    const handlePointerDown = (e: MouseEvent) => {
-      if (!menuRef.current) return
-      if (!menuRef.current.contains(e.target as Node)) {
-        setMenu(null)
+      setMenu(null)
+      try {
+        const hits = mapController.getDraw().getFeaturesAtPointerEvent(e, {
+          ignoreCurrentlyDrawing: true,
+          ignoreCoordinatePoints: true,
+          ignoreClosingPoints: true,
+          ignoreSnappingPoints: true,
+        })
+        const state = useAppStore.getState()
+        const feature = hits.find(
+          f => f.geometry.type === 'Polygon' && state.shapes.some(s => s.id === String(f.id) && !s.hidden),
+        )
+        if (!feature) return
+        const shapeId = String(feature.id)
+        state.setSelectedShapeId(shapeId)
+        setMenu({ x: e.clientX, y: e.clientY, shapeId })
+      } catch {
+        toast.error('Map is still loading.')
       }
     }
-
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(null)
+    function close() {
+      setMenu(null)
     }
-
-    document.addEventListener('contextmenu', handleContextMenu)
-    document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleEscape)
-
+    function outside(e: Event) {
+      if (!ref.current?.contains(e.target as Node)) close()
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !(e.target instanceof HTMLOptionElement)) close()
+    }
+    document.addEventListener('contextmenu', open)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', escape)
+    window.addEventListener('resize', close)
     return () => {
-      document.removeEventListener('contextmenu', handleContextMenu)
-      document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleEscape)
+      document.removeEventListener('contextmenu', open)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', escape)
+      window.removeEventListener('resize', close)
     }
-  }, [setSelectedShapeId])
-
-  useEffect(() => {
-    if (!menu || !menuRef.current) return
-    const rect = menuRef.current.getBoundingClientRect()
-    const next = clampPosition(menu.x, menu.y, rect.width, rect.height)
-    if (next.x === menu.x && next.y === menu.y) return
-    menuRef.current.style.left = `${next.x}px`
-    menuRef.current.style.top = `${next.y}px`
+  }, [])
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!menu || !el) return
+    el.focus({ preventScroll: true })
+    function position() {
+      if (!el || !menu) return
+      el.style.left = Math.max(8, Math.min(menu.x, innerWidth - el.offsetWidth - 8)) + 'px'
+      el.style.top = Math.max(8, Math.min(menu.y, innerHeight - el.offsetHeight - 8)) + 'px'
+    }
+    position()
+    const observer = new ResizeObserver(position)
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [menu])
 
-  const copyFormat = async (formatId: BBoxFormatId) => {
-    if (!menu) return
-    const text = formatBBox(menu.bbox, formatId, useAppStore.getState().precision)
+  if (!menu || !shape) return null
+  const name = areaName(shape, index)
+  const Icon = DRAW_TOOLS.find(t => t.id === shape.mode)?.icon ?? Shapes
+  const output = geometry
+    ? original(shape.ring, originalFormat)
+    : shape.bbox
+      ? formatBBox(shape.bbox, format, precision)
+      : ''
+  const ext = geometry ? originalFormat : extensions[format]
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(text)
-      setCopiedFormat(formatId)
-      toast.success('Copied')
+      await navigator.clipboard.writeText(output)
+      toast.success('Copied ' + (geometry ? 'shape' : 'bounds'))
       onSuccessSound()
-      window.dispatchEvent(new CustomEvent('bbox-copied', { detail: menu.shapeId }))
-      window.setTimeout(() => setMenu(null), 450)
+      window.dispatchEvent(new CustomEvent('bbox-copied', { detail: shape.id }))
+      setMenu(current => (current === menu ? null : current))
     } catch {
-      toast.error('Copy failed')
+      toast.error('Copy failed. Try exporting a file.')
     }
   }
-
-  if (!menu) return null
-
+  function remove() {
+    try {
+      loadAreas(useAppStore.getState().shapes.filter(s => s.id !== shape.id))
+      setMenu(null)
+      toast.success('Area removed. Use Undo in BBox to restore it.')
+    } catch {
+      toast.error('Could not remove this area.')
+    }
+  }
   return (
     <div
-      ref={menuRef}
+      ref={ref}
+      role="dialog"
+      aria-label="Drawing actions"
+      tabIndex={-1}
       data-ui-element
-      role="menu"
-      aria-label="Copy bounding box"
-      className="fixed z-50 min-w-[280px] max-w-[340px] overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-2xl"
-      style={{ left: menu.x, top: menu.y }}
+      className="fixed z-[60] w-72 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-auto rounded-xl border border-border bg-sidebar p-3 text-xs text-text shadow-xl outline-none sidebar-scroll"
     >
-      <div className="border-b border-border px-3.5 py-2.5">
-        <p className="font-[family-name:var(--font-display)] text-sm font-semibold capitalize text-text">
-          {(menu.mode || 'shape').replace(/_/g, ' ')}
-        </p>
-        <p className="mt-0.5 text-[11px] text-text-muted">Copy rectangular envelope as…</p>
+      <header className="mb-3 flex items-center gap-2">
+        <Icon size={18} style={{ color: areaColor(shape.id) }} />
+        <strong className="flex-1 truncate text-sm" title={name}>
+          {name}
+        </strong>
+        <button
+          aria-label="Close drawing actions"
+          className="rounded-md p-1 text-text-muted hover:bg-surface"
+          onClick={() => setMenu(null)}
+        >
+          <X size={16} />
+        </button>
+      </header>
+      <div className="mb-3 flex rounded-lg bg-surface p-1">
+        {[
+          { label: 'Bounds', icon: Scan },
+          { label: 'Actual shape', icon: Shapes },
+        ].map(({ label, icon: Symbol }, i) => (
+          <button
+            key={label}
+            aria-pressed={geometry === Boolean(i)}
+            onClick={() => useAppStore.getState().setOriginalMode(Boolean(i))}
+            className="flex flex-1 items-center justify-center gap-1 rounded-md py-2 font-medium text-text-muted aria-pressed:bg-surface-raised aria-pressed:text-accent aria-pressed:shadow-sm"
+          >
+            <Symbol size={15} />
+            {label}
+          </button>
+        ))}
       </div>
-      <ul className="max-h-[min(70vh,420px)] overflow-y-auto py-1.5 sidebar-scroll">
-        {BBOX_FORMATS.map(format => {
-          const active = copiedFormat === format.id
-          return (
-            <li key={format.id}>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => copyFormat(format.id)}
-                className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-light-accent"
-              >
-                <span className="mt-0.5 text-text-muted">
-                  {active ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-text">{format.label}</span>
-                  <span className="mt-0.5 block text-[11px] text-text-muted">{format.hint}</span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <ShapeFormat geometry={geometry} />
+      <p className="mt-1.5 text-[11px] text-text-muted">
+        {!output
+          ? BOUNDS_WARNING
+          : geometry
+            ? 'Longitude, latitude · ' + (shape.ring.length - 1) + ' vertices'
+            : BBOX_FORMATS.find(f => f.id === format)?.hint}
+      </p>
+      <div className="my-3 grid grid-cols-2 gap-2 font-medium">
+        <button
+          disabled={!output}
+          className="flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-white hover:brightness-110 disabled:opacity-50"
+          onClick={copy}
+        >
+          <Copy size={15} />
+          Copy
+        </button>
+        <button
+          disabled={!output}
+          title={'Download .' + ext}
+          className="flex items-center justify-center gap-2 rounded-lg border border-border hover:bg-surface disabled:opacity-50"
+          onClick={() => {
+            downloadShape(output, name, geometry, ext)
+            setMenu(null)
+          }}
+        >
+          <Download size={15} />
+          Export
+        </button>
+      </div>
+      <div className="border-t border-border pt-2">
+        <button
+          className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-danger hover:bg-danger/10"
+          onClick={remove}
+        >
+          <Trash2 size={15} />
+          Remove
+        </button>
+      </div>
     </div>
   )
 }
-
-export default ShapeContextMenu

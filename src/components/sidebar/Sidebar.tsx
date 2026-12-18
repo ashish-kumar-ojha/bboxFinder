@@ -5,6 +5,7 @@ import { useMapHotkeys } from '../../hooks/useMapHotkeys'
 import { useShapeActions } from '../../hooks/useShapeActions'
 import { useSidebarStore } from '../../store/useSidebarStore'
 
+import { DrawingGuide } from './AreaGuide'
 import SidebarContent from './SidebarContent'
 import { SIDEBAR_CONTENT_WIDTH_PX, SIDEBAR_RAIL_WIDTH_PX } from './sidebarLayout'
 import SidebarRail from './SidebarRail'
@@ -22,6 +23,7 @@ const Sidebar = () => {
   return (
     <div className="pointer-events-none absolute inset-y-0 left-0 z-30" aria-label="GeoDock sidebar">
       <SidebarRail />
+      <DrawingGuide key={drawTools.activeTool} tool={drawTools.activeTool} cancel={drawTools.deactivateTool} />
       <div className="pointer-events-auto">
         <SidebarContent open={contentOpen} drawTools={drawTools} shapeActions={shapeActions} />
       </div>

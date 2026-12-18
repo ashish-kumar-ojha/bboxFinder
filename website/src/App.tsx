@@ -32,7 +32,7 @@ import AnimatedPinLogo from './components/AnimatedPinLogo'
 import FieldGuide from './components/FieldGuide'
 import { site } from './config/site'
 import { useTheme } from './hooks/useTheme'
-import { softwareApplicationLd, faqLd, organizationLd } from './seo/structuredData'
+import { structuredData } from './seo/structuredData'
 
 const links = ['Toolkit', 'Use cases', 'Roadmap', 'Formats', 'FAQ']
 const anchor = (name: string) => '#' + name.toLowerCase().replace(' ', '-')
@@ -93,7 +93,7 @@ const faq = [
   ],
   [
     'How do I keep a study area?',
-    'Under Save, open or share, save locally to reopen it in the same browser. Download a project file for a backup or copy a link to send a preview. Share links only with people who should see those locations.',
+    'Right-click the drawing, choose Actual shape and select GeoJSON. Choose Export to download a file you can open in Layers.',
   ],
   [
     'What is a bounding box?',
@@ -230,8 +230,8 @@ function Cases() {
     </div>
   )
 }
-const page = policies.find(p => location.pathname.replace(/\/index\.html$|\/$/, '') === '/' + p.slug)
-function App() {
+function App({ pathname }: { pathname: string }) {
+  const page = policies.find(p => pathname.replace(/\/index\.html$|\/$/, '') === '/' + p.slug)
   const { scrollYProgress } = useScroll()
   const progressVisibility = useTransform(scrollYProgress, value => (value > 0.01 ? 'visible' : 'hidden'))
   const { theme, toggleTheme } = useTheme()
@@ -254,9 +254,7 @@ function App() {
   ))
   return (
     <MotionConfig reducedMotion="user">
-      <script type="application/ld+json">
-        {JSON.stringify(page ? organizationLd : [softwareApplicationLd, organizationLd, faqLd(faq)])}
-      </script>
+      <script type="application/ld+json">{JSON.stringify(structuredData(page, faq)).replaceAll('<', '\\u003c')}</script>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -284,17 +282,17 @@ function App() {
           <>
             <div className="sky">
               <div className="wrap hero">
-                <motion.div {...reveal()}>
+                <div>
                   <small>
                     <span /> Browser-based GIS toolkit
                   </small>
                   <h1>
-                    Geospatial tools,
+                    Free GIS tools,
                     <br />
                     <em>all in one place.</em>
                   </h1>
                   <p>
-                    Draw and measure study areas, convert files, plot data and share your map. Free to use, with no
+                    Draw and measure study areas, convert files, plot data and export shapes. Free to use, with no
                     account required.
                   </p>
                   <div className="actions">
@@ -306,7 +304,7 @@ function App() {
                   <a className="tour-link" href="#toolkit">
                     <ArrowDown /> Scroll to explore all six tools
                   </a>
-                </motion.div>
+                </div>
                 <ToolGlobe />
               </div>
             </div>

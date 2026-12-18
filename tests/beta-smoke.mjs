@@ -16,9 +16,14 @@ try {
     const button = name => page.getByRole('button', { name })
     const open = async () => {
       if (!(await page.getByRole('heading', { name: 'Bounding box' }).isVisible())) await button('BBox').click()
+      if (await button('Expand panel').isVisible()) await button('Expand panel').click()
     }
     await page.goto(url, { waitUntil: 'domcontentloaded' })
-    await open()
+    await button('Convert').click()
+    const collapse = async () => {
+      if (mobile && (await button('Collapse panel').isVisible())) await button('Collapse panel').click()
+    }
+    await collapse()
     const search = page.getByRole('searchbox')
     await search.fill('Manhattan')
     await button('Search or fit').click()
@@ -39,19 +44,22 @@ try {
       await page.mouse.click(x + 140, 450)
     }
     await open()
-    await button('Copy envelope').click()
+    await button('Copy coordinates').click()
     const copied = await page.evaluate(() => navigator.clipboard.readText())
     assert.equal(copied, await page.locator('#sidebar-content-panel code').innerText())
     const [w, s, e, n] = JSON.parse(copied)
     assert.ok(w < e && s < n && w > -76 && e < -72 && s > 39 && n < 42)
+    await collapse()
     await search.fill('')
     await search.press('Control+v')
     assert.equal(await search.inputValue(), copied)
     await button('Search or fit').click()
+    await page.getByText('Map fitted to pasted bounds.').waitFor()
+    await search.press('Escape')
     await open()
-    await page.getByText('Map fitted to pasted envelope.').waitFor()
-    await button('Clear all').click()
-    await page.getByText('No bounds yet').waitFor()
+    await button('Area actions').click()
+    await page.getByRole('menuitem', { name: 'Clear all' }).click()
+    await page.getByText('Create your first area').waitFor()
     console.log(mobile ? 'Touch 390x844' : 'Desktop 1366x900', 'search, draw, copy, paste, clear passed')
     await page.close()
   }

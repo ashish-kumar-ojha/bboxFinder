@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 
+import { useSidebarStore } from '../../../store/useSidebarStore'
 import { useAppStore } from '../../../store/useAppStore'
 import { mapController } from '../../../map/MapController'
-import { loadAreas, undoEdit, useHistory } from '../../../map/drawStoreSync'
+import { loadAreas } from '../../../map/drawStoreSync'
 import { readProject, download, projectLink, type Project } from '../../../utils/study'
 
 import { action, field, primary } from './StudyEditor'
@@ -28,7 +29,7 @@ function shared() {
   }
 }
 
-function Preview({ project, onClose }: { project: Project; onClose: () => void }) {
+function Preview({ project, onClose, ready }: { ready: boolean; project: Project; onClose: () => void }) {
   const [west, south, east, north] = project.areas.reduce<number[]>(
     ([w, s, e, n], a) =>
       a.ring.reduce(
@@ -64,7 +65,9 @@ function Preview({ project, onClose }: { project: Project; onClose: () => void }
       </p>
       <p>Opening replaces current drawings. Use Undo to restore them.</p>
       <button
-        className={primary}
+        disabled={!ready}
+        title={ready ? undefined : 'Waiting for map'}
+        className={primary + ' disabled:opacity-50'}
         onClick={() => {
           try {
             loadAreas(project.areas)
@@ -76,6 +79,7 @@ function Preview({ project, onClose }: { project: Project; onClose: () => void }
               { maxZoom: 20, padding: 50 },
             )
             onClose()
+            useSidebarStore.getState().selectSection('draw')
           } catch {
             toast.error('Could not open project. Check geometry or wait for the map.')
           }
@@ -90,7 +94,7 @@ function Preview({ project, onClose }: { project: Project; onClose: () => void }
   )
 }
 
-export default function Projects() {
+export default function Projects({ ready }: { ready: boolean }) {
   const [name, setName] = useState('')
   const [saved, setSaved] = useState(names)
   const [preview, setPreview] = useState(shared)
@@ -100,7 +104,6 @@ export default function Projects() {
     return () => window.removeEventListener('hashchange', read)
   }, [])
   const shapes = useAppStore(s => s.shapes)
-  const count = useHistory(s => s.count)
   function close() {
     setPreview(null)
     if (location.hash.startsWith('#study=')) history.replaceState(null, '', location.pathname + location.search)
@@ -118,27 +121,25 @@ export default function Projects() {
       JSON.stringify({
         version: 1,
         name: name.trim() || 'Study area',
-        areas: shapes.map(({ mode, ring }) => ({ mode, ring })),
+        areas: shapes.map(({ mode, ring, name }) => ({ mode, ring, name })),
       }),
     )
   }
   return (
     <div className="space-y-2 text-xs">
-      <div className="flex items-center justify-between">
-        <span className="font-medium">Study areas · {shapes.length}</span>
-        <button className={action} disabled={!count} onClick={() => perform(undoEdit)}>
-          Undo
-        </button>
-      </div>
       {preview === 'invalid' ? (
         <p role="alert">
           Invalid share link. <button onClick={close}>Dismiss</button>
         </p>
       ) : (
-        preview && <Preview project={preview} onClose={close} />
+        preview && <Preview ready={ready} project={preview} onClose={close} />
       )}
-      <details>
-        <summary className="cursor-pointer py-2 text-sm text-accent">Save, open or share</summary>
+      <section>
+        <p className="mb-3 font-medium">
+          {shapes.length
+            ? `${shapes.length} drawn area${shapes.length === 1 ? '' : 's'} · includes hidden areas`
+            : 'Draw an area in BBox to save a project.'}
+        </p>
         <div className="space-y-2">
           <input
             className={field}
@@ -148,7 +149,7 @@ export default function Projects() {
             value={name}
             onChange={e => setName(e.target.value)}
           />
-          <div className="flex flex-wrap gap-1">
+          <fieldset disabled={!shapes.length} className="flex flex-wrap gap-1 disabled:opacity-50">
             <button
               className={primary}
               onClick={() =>
@@ -185,7 +186,7 @@ export default function Projects() {
             >
               Download project
             </button>
-          </div>
+          </fieldset>
           <p className="text-text-muted">Links include coordinates. Use files for large projects (up to 5 MB).</p>
           <label className="block">
             Preview project file
@@ -233,7 +234,7 @@ export default function Projects() {
             </div>
           ))}
         </div>
-      </details>
+      </section>
     </div>
   )
 }

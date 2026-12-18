@@ -25,12 +25,12 @@ export const policies: Policy[] = [
         'The website host and services such as Google Fonts receive ordinary connection information, including your IP address, browser details and the requested resource. Each provider manages its own logs and retention. See Map credits for the services used by the map.',
       ],
       [
-        'Projects and sharing',
-        'Saving locally keeps a project in this browser. Copy link embeds the project name and study areas in the link itself. Anyone with the full link can read the data. Links may remain in browser history and messages. Deleting a local project cannot revoke copies already shared.',
+        'Earlier saved projects',
+        'Earlier versions stored local projects in this browser. An earlier share link embeds the project name and study areas in the link itself. Anyone with the full link can read the data. Links may remain in browser history and messages. Deleting a local project cannot revoke copies already shared.',
       ],
       [
         'Your choices',
-        'Delete individual saved projects in the workspace or clear site data in your browser. Delete downloaded files separately. If you email us, your address, message and attachments are available to us to handle your request. Contact us about access, correction or deletion of information you sent. We cannot retrieve projects stored only on your device.',
+        'Clearing site data in your browser deletes earlier saved projects. Delete downloaded files separately. If you email us, your address, message and attachments are available to us to handle your request. Contact us about access, correction or deletion of information you sent. We cannot retrieve projects stored only on your device.',
       ],
     ],
     resources: [
@@ -73,15 +73,15 @@ export const policies: Policy[] = [
     sections: [
       [
         'Cookies and local storage',
-        'GeoDock does not set advertising or analytics cookies. It uses browser local storage for preferences and saved projects. Local storage stays in your browser and is not automatically sent with web requests.',
+        'GeoDock does not set advertising or analytics cookies. It uses browser local storage for preferences. Local storage stays in your browser and is not automatically sent with web requests.',
       ],
       [
         'What stays on this device',
-        'Settings can include your theme, basemap, home view, sidebar preferences and dismissed tips. Projects you save locally include names and geometry. These items generally remain until removed or cleared by you or your browser. Private browsing may discard them when the session ends.',
+        'Settings can include your theme, basemap, home view, sidebar preferences and dismissed tips. Previously saved projects include names and geometry. These items generally remain until removed or cleared by you or your browser. Private browsing may discard them when the session ends.',
       ],
       [
         'How to clear stored data',
-        'Export any projects you want to keep first. Open your browser’s privacy or site settings, find geodock.in and clear its site data. This resets preferences and can permanently remove local projects. Blocking storage may prevent preferences and projects from being saved.',
+        'Open your browser’s privacy or site settings, find geodock.in and clear its site data. This resets preferences and can permanently remove local projects. Blocking storage may prevent preferences from being saved.',
       ],
       [
         'Other services',

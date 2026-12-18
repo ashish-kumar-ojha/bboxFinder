@@ -2,7 +2,7 @@ import { geoArea, geoCentroid, geoLength } from 'd3-geo'
 
 import { bboxFromCoordinates, parseEnvelope } from './bbox.ts'
 
-export type Area = { mode: string; ring: number[][] }
+export type Area = { name?: string; mode: string; ring: number[][] }
 export type Project = { version: 1; name: string; areas: Area[] }
 export type OriginalFormat = 'geojson' | 'wkt' | 'csv'
 const radius = 6371008.8
@@ -72,6 +72,7 @@ export function readProject(raw: string): Project {
     fail()
   const areas = p.areas.map((a: Area) => {
     if (
+      (a?.name !== undefined && (typeof a.name !== 'string' || a.name.length > 80)) ||
       !['rectangle', 'polygon', 'circle'].includes(a?.mode) ||
       !Array.isArray(a.ring) ||
       !a.ring.every(pt => Array.isArray(pt) && pt.length === 2 && pt.every(Number.isFinite)) ||
@@ -80,7 +81,7 @@ export function readProject(raw: string): Project {
       !(measure(a.ring).squareMeters > 0)
     )
       fail()
-    return { mode: a.mode, ring: a.ring }
+    return { mode: a.mode, ring: a.ring, ...(a.name ? { name: a.name } : {}) }
   })
   return { version: 1, name: p.name, areas }
 }
@@ -98,4 +99,8 @@ export function download(text: string, name: string) {
   a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function downloadShape(output: string, name: string, geometry: boolean, ext: string) {
+  download(output, name.replace(/[^a-zA-Z0-9_-]/g, '_') + (geometry ? '-geometry.' : '-envelope.') + ext)
 }

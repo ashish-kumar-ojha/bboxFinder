@@ -88,8 +88,8 @@ const tour = [
     icon: Share2,
     label: 'Share',
     title: 'Reopen the same study area.',
-    body: 'Save a project locally for your next visit. Copy a link so a colleague can preview the same geometry, or send a project file for larger areas.',
-    caption: 'Project → Shared preview',
+    body: 'Export the original shape as GeoJSON. Send the file to a colleague so they can open the same boundary in Layers.',
+    caption: 'GeoJSON → Shared boundary',
   },
 ] as const
 

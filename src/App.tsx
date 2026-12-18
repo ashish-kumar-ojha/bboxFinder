@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import GeocodingSearch from './components/GeocodingSearch'
 import { importFiles } from './store/useLayers'
 import MapInitializer from './map/MapInitializer'
 import MarkerCopyMenu from './components/MarkerCopyMenu'
@@ -40,6 +41,7 @@ const App = () => {
         <MapInitializer />
         <HoverCoordinates />
         <MapBottomRightControls />
+        <GeocodingSearch />
         <MapTools />
         <MapRulerBridge />
         <MapMarkerBridge />

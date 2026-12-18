@@ -4,7 +4,7 @@ const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: 'R', label: 'Rectangle tool' },
   { keys: 'O', label: 'Circle tool' },
   { keys: 'P', label: 'Polygon tool' },
-  { keys: 'C', label: 'Copy selected bbox' },
+  { keys: 'C', label: 'Copy selected format' },
   { keys: 'Del', label: 'Delete selected shape' },
   { keys: 'Esc', label: 'Exit active tool' },
   { keys: '[', label: 'Show / hide content panel' },
@@ -15,9 +15,9 @@ const TipsPanel = () => (
     <section>
       <PanelHeader title="Tips" />
       <ul className="space-y-2 text-sm text-text-muted">
-        <li>Rectangle for axis-aligned bounds; polygon for irregular areas.</li>
-        <li>Right-click a drawn shape to copy its bbox in many formats (WKT, GeoJSON, PostGIS…).</li>
-        <li>Choose a study area under Selection. Use Edit on map to drag vertices or resize.</li>
+        <li>Choose Bounds for a rectangular extent or Actual shape for the drawn outline.</li>
+        <li>Right-click a drawing to copy or export its bounds or actual shape. Remove deletes only that drawing.</li>
+        <li>Select a drawing in My areas. Choose Edit on map to drag vertices or resize.</li>
       </ul>
     </section>
 

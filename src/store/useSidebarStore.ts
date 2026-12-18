@@ -6,7 +6,6 @@ const CONTENT_OPEN_KEY = 'geoenvelope-content-open'
 const LEGACY_COLLAPSED_KEY = 'geoenvelope-sidebar-collapsed'
 
 function readInitialContentOpen() {
-  if (typeof location !== 'undefined' && location.hash.startsWith('#study=')) return true
   try {
     const saved = localStorage.getItem(CONTENT_OPEN_KEY)
     if (saved !== null) return saved === '1'

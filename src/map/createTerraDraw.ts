@@ -9,10 +9,19 @@ import {
 } from 'terra-draw'
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
 
+import { useSidebarStore } from '../store/useSidebarStore'
 import { useAppStore } from '../store/useAppStore'
 
+import { deactivateDrawTool } from './toolRuntime'
+
 const DRAW_ACCENT = '#4A8ADB'
-const DRAW_FILL = '#6BB0C9'
+const palette = ['#4488df', '#169b86', '#d58736', '#966bd1', '#cc597b', '#279dbf'] as const
+export function areaColor(id: string) {
+  let hash = 0
+  for (const c of id) hash = (31 * hash + c.charCodeAt(0)) >>> 0
+  return palette[hash % palette.length]
+}
+const color = (feature: { id?: string | number }) => areaColor(String(feature.id))
 
 export function createTerraDraw(map: maplibregl.Map) {
   const draw = new TerraDraw({
@@ -21,9 +30,9 @@ export function createTerraDraw(map: maplibregl.Map) {
       new TerraDrawPolygonMode({
         modeName: 'polygon',
         styles: {
-          fillColor: DRAW_FILL,
+          fillColor: color,
           fillOpacity: 0.18,
-          outlineColor: DRAW_ACCENT,
+          outlineColor: color,
           outlineWidth: 2,
           closingPointColor: DRAW_ACCENT,
           closingPointOutlineColor: '#121820',
@@ -34,15 +43,15 @@ export function createTerraDraw(map: maplibregl.Map) {
       new TerraDrawRectangleMode({
         modeName: 'rectangle',
         styles: {
-          fillColor: DRAW_FILL,
+          fillColor: color,
           fillOpacity: 0.18,
-          outlineColor: DRAW_ACCENT,
+          outlineColor: color,
           outlineWidth: 2,
         },
       }),
       new TerraDrawCircleMode({
         modeName: 'circle',
-        styles: { fillColor: DRAW_FILL, fillOpacity: 0.18, outlineColor: DRAW_ACCENT, outlineWidth: 2 },
+        styles: { fillColor: color, fillOpacity: 0.18, outlineColor: color, outlineWidth: 2 },
       }),
       new TerraDrawPointMode({
         modeName: 'point',
@@ -59,6 +68,15 @@ export function createTerraDraw(map: maplibregl.Map) {
   })
 
   draw.on('select', id => useAppStore.getState().setSelectedShapeId(String(id)))
+  draw.on('finish', (id, ctx) => {
+    if (ctx.mode !== useAppStore.getState().activeTool) return
+    queueMicrotask(() => {
+      if (!draw.enabled || !draw.hasFeature(id) || ctx.mode !== useAppStore.getState().activeTool) return
+      deactivateDrawTool()
+      useAppStore.getState().setSelectedShapeId(String(id))
+      useSidebarStore.getState().selectSection('draw')
+    })
+  })
   draw.start()
   return draw
 }

@@ -22,23 +22,10 @@ npm run build
 npm run preview
 ```
 
-## SEO
+## Production deployment
 
-- Semantic HTML + skip link
-- Meta tags in `index.html` and runtime head updates via `Seo.tsx`
-- JSON-LD: `SoftwareApplication`, `Organization`, `FAQPage`
-- `public/robots.txt` and `public/sitemap.xml`
+Install dependencies in the repository root and in `website/` with `npm ci`. Run `npm run build:pages` from the repository root. Publish the **contents of dist/geodock/** including CNAME and .nojekyll. The standalone website build excludes the map at /app/.
 
-## Stack
+The build pre-renders the homepage and policy pages with React, generates the sitemap, and checks production links, search metadata, structured data and social image dimensions. Run `node tests/check-seo.mjs` to repeat these checks. Update the social preview PNG if the branding changes.
 
-| Layer | Choice |
-|-------|--------|
-| UI | React 19 + TypeScript |
-| Styling | Tailwind CSS v4 |
-| Motion | Framer Motion |
-| Hero | Alpine terrain illustration with animated SVG bounds and pin |
-Production builds link to /app/. Set VITE_APP_URL in your build environment to override this path.
-
-## Combined GitHub Pages build
-
-Install dependencies in the repository root and website directory. From the root, run `npm run build:pages`. Publish the contents of `dist/geodock` including CNAME and .nojekyll. The homepage lives at https://geodock.in/ and the map at https://geodock.in/app/.
+Configure the host to redirect HTTP and www to https://geodock.in/ while preserving paths. Serve directory index files and return HTTP 404 with 404.html for unknown paths. Avoid rewriting every request to the homepage. After launch verify the domain in Search Console and submit https://geodock.in/sitemap.xml.

@@ -1,11 +1,13 @@
 import { create } from 'zustand'
 
 import type { OriginalFormat } from '../utils/study'
-import type { BBoxFormatId } from '../utils/bbox'
+import { BBOX_FORMATS, type BBoxFormatId } from '../utils/bbox'
 
 export type DrawToolId = 'rectangle' | 'polygon' | 'circle' | null
 
 export interface DrawnShape {
+  hidden?: boolean
+  name?: string
   id: string
   mode: string
   ring: number[][]
@@ -34,6 +36,19 @@ interface AppState {
   setSelectedShapeId: (id: string | null) => void
 }
 
+function preferences() {
+  try {
+    const p = JSON.parse(localStorage.getItem('geodock-bbox') || '{}')
+    return {
+      format: BBOX_FORMATS.find(f => f.id === p.format)?.id ?? 'array-lnglat',
+      originalMode: p.originalMode === true,
+      originalFormat: (['csv', 'wkt', 'geojson'] as const).find(f => f === p.originalFormat) ?? 'geojson',
+      precision: Number.isInteger(p.precision) && p.precision >= 0 && p.precision <= 9 ? p.precision : 6,
+    }
+  } catch {
+    return {}
+  }
+}
 export const useAppStore = create<AppState>((set, get) => ({
   precision: 6,
   setPrecision: precision => set({ precision }),
@@ -43,6 +58,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   originalFormat: 'geojson',
   setOriginalMode: originalMode => set({ originalMode }),
   setOriginalFormat: originalFormat => set({ originalFormat }),
+  ...preferences(),
   activeTool: null,
   shapes: [],
   selectedShapeId: null,
@@ -65,3 +81,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   setSelectedShapeId: selectedShapeId => set({ selectedShapeId }),
 }))
+
+useAppStore.subscribe(({ format, originalFormat, originalMode, precision }, prev) => {
+  if (
+    format === prev.format &&
+    originalFormat === prev.originalFormat &&
+    originalMode === prev.originalMode &&
+    precision === prev.precision
+  )
+    return
+  try {
+    localStorage.setItem('geodock-bbox', JSON.stringify({ format, originalFormat, originalMode, precision }))
+  } catch {
+    /* Storage disabled */
+  }
+})

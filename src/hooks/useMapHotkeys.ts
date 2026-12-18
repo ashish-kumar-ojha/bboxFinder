@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast'
 
 import { original } from '../utils/study'
 import { formatBBox } from '../utils/bbox'
-import { mapController } from '../map/MapController'
+import { loadAreas } from '../map/drawStoreSync'
 import { useAppStore } from '../store/useAppStore'
 import { useSidebarStore } from '../store/useSidebarStore'
 import { onSuccessSound } from '../utils/feedback_sounds'
@@ -13,7 +13,7 @@ import { useMapToolsStore } from '../store/useMapToolsStore'
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName
-  return tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable
+  return tag === 'SELECT' || tag === 'OPTION' || tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable
 }
 
 /**
@@ -22,7 +22,8 @@ function isTypingTarget(target: EventTarget | null) {
 export function useMapHotkeys() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (document.querySelector('dialog[open]') || isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey)
+        return
 
       const key = e.key.toLowerCase()
       const { shapes, selectedShapeId, originalMode, originalFormat } = useAppStore.getState()
@@ -72,7 +73,7 @@ export function useMapHotkeys() {
           )
           .then(
             () => {
-              toast.success(originalMode ? 'Geometry copied' : 'Envelope copied')
+              toast.success(originalMode ? 'Geometry copied' : 'Bounds copied')
               onSuccessSound()
               window.dispatchEvent(new CustomEvent('bbox-copied', { detail: shape.id }))
             },
@@ -82,10 +83,10 @@ export function useMapHotkeys() {
       }
 
       if (key === 'delete' || key === 'backspace') {
-        if (!selectedShapeId) return
+        if (useAppStore.getState().activeTool || !selectedShapeId) return
         e.preventDefault()
         try {
-          mapController.getDraw().removeFeatures([selectedShapeId])
+          loadAreas(shapes.filter(s => s.id !== selectedShapeId))
         } catch {
           toast.error('Could not remove shape')
         }

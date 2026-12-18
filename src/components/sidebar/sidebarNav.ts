@@ -19,7 +19,7 @@ export const primaryNav: SidebarNavEntry[] = [
 ]
 
 export const SECTION_TITLES: Record<SidebarSection, { title: string; description?: string }> = {
-  draw: { title: 'Bounding box', description: 'Draw, measure and share study areas.' },
+  draw: { title: 'Bounding box' },
   convert: { title: 'Convert files', description: 'Change formats locally in your browser.' },
   layers: { title: 'Layers', description: 'Inspect and manage files in this browser tab.' },
   tips: { title: 'Tips & shortcuts', description: 'How to get the most out of GeoDock' },
