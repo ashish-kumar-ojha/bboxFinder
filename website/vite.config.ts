@@ -26,5 +26,6 @@ function policyPages(): Plugin {
 }
 export default defineConfig({
   plugins: [react(), tailwindcss(), policyPages()],
+  build: { rollupOptions: { output: { manualChunks: { geography: ['d3-geo', './src/components/earth.json'] } } } },
   server: { port: 5174 },
 })

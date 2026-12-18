@@ -178,10 +178,27 @@ header .primary {
   border: 1px solid var(--line);
   background: var(--bg);
 }
-.sky {
+/* Shared washes span the content boundaries, even when sections wrap. */
+.landing {
+  --globe-center: 80% 340px;
+  --sea: rgb(36 193 166 / 9%);
   background:
-    radial-gradient(ellipse 55% 90% at 78% 47%, var(--wash), transparent), linear-gradient(var(--bg), var(--soft));
-  overflow: hidden;
+    radial-gradient(ellipse 60% 540px at var(--globe-center), var(--wash), transparent),
+    radial-gradient(ellipse 65% 14% at 0% 23%, var(--sea), transparent),
+    radial-gradient(ellipse 65% 17% at 100% 39%, var(--wash), transparent),
+    radial-gradient(ellipse 60% 16% at 6% 61%, var(--wash), transparent),
+    radial-gradient(ellipse 68% 14% at 96% 76%, var(--sea), transparent),
+    radial-gradient(ellipse 65% 9% at 50% 96%, var(--wash), transparent),
+    linear-gradient(var(--bg), var(--soft) 30%, var(--bg) 58%, var(--soft) 83%, var(--bg));
+}
+.landing section {
+  padding-block: clamp(40px, 4.6vw, 68px);
+}
+.landing article {
+  box-shadow: 0 10px 32px -20px rgb(10 57 108 / 22%);
+}
+.sky {
+  overflow: clip;
 }
 .hero {
   display: grid;
@@ -229,9 +246,6 @@ li {
 }
 .strip svg {
   color: var(--blue);
-}
-.strip {
-  border-block: 1px solid var(--line);
 }
 .strip .wrap {
   justify-content: space-between;
@@ -287,9 +301,6 @@ article svg:first-child,
 article p {
   margin: 0;
   font-size: 15px;
-}
-.band {
-  background: var(--soft);
 }
 .cases,
 .split {
@@ -372,7 +383,7 @@ details[open] svg {
   text-align: center;
 }
 footer {
-  border-top: 1px solid var(--line);
+  background: linear-gradient(var(--bg), var(--soft));
   padding: 32px 0;
 }
 footer .wrap {
@@ -423,6 +434,9 @@ footer .wrap {
   .split {
     grid-template-columns: 100%;
     gap: 32px;
+  }
+  .landing {
+    --globe-center: 50% 540px;
   }
   .hero {
     text-align: center;

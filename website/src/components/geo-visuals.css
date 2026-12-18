@@ -53,7 +53,6 @@
   grid-template-columns: 36% 58%;
   gap: 6%;
   align-items: center;
-  border-top: 1px solid var(--line);
 }
 .conversion h2 {
   margin-bottom: 16px;
@@ -201,5 +200,115 @@
 @keyframes file-flow {
   to {
     stroke-dashoffset: -84;
+  }
+}
+
+.tour-link,
+.tool-story a {
+  color: var(--blue);
+  font-size: 14px;
+  margin-top: 26px;
+}
+.tour-caption {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 16px;
+  font-size: clamp(12px, 2.5cqw, 15px);
+  font-weight: 600;
+  pointer-events: none;
+}
+.tour-caption svg {
+  color: var(--blue);
+}
+.globe-track {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: start;
+  position: sticky;
+  top: max(92px, calc(50svh - min(19vw, 230px) + 34px));
+}
+.tool-globe {
+  max-width: min(600px, 99svh);
+}
+.tool-story {
+  display: flex;
+  align-items: center;
+  min-height: 62svh;
+  padding: 40px 6% 40px 0;
+  scroll-margin-top: max(0px, calc(18svh - 74px));
+}
+.tool-story h2 {
+  margin: 16px 0;
+}
+.tool-story small {
+  letter-spacing: 0.08em;
+}
+.tool-story small svg {
+  width: 26px;
+  height: 26px;
+}
+#toolkit {
+  margin-top: 12svh;
+  scroll-margin-top: max(0px, calc(18svh - 74px));
+}
+.tour-caption {
+  box-shadow: 0 8px 24px #10244230;
+}
+@media (max-width: 850px) {
+  .globe-track {
+    grid-column: 1;
+    grid-row: auto;
+    top: 65px;
+    z-index: 2;
+    padding: 10px 0 18px;
+    background: linear-gradient(var(--soft) 0%, var(--soft) 95%, transparent);
+    margin-inline: -6.2%;
+  }
+  .tool-globe {
+    width: 89%;
+    max-width: min(460px, 48svh);
+  }
+  #toolkit {
+    margin-top: 0;
+  }
+  #toolkit,
+  .tool-story {
+    scroll-margin-top: calc(20px + min(68.3vw, 36.8svh, 353px));
+  }
+  .tool-story {
+    padding: 36px 0;
+    min-height: 53svh;
+  }
+  .tool-story > div {
+    max-width: 500px;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-link svg {
+    animation: invite-scroll 1.4s ease-in-out 3;
+  }
+  @keyframes invite-scroll {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+  .tool-story > div {
+    transition:
+      opacity 0.35s,
+      transform 0.35s;
+  }
+  .tool-story[data-active='false'] > div {
+    opacity: 0.7;
+    transform: translateY(8px);
   }
 }

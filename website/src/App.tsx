@@ -3,19 +3,16 @@ import { motion, MotionConfig, useScroll, useTransform } from 'framer-motion'
 import {
   ArrowRight,
   ArrowUp,
+  ArrowDown,
   ArrowUpRight,
-  ArrowLeftRight,
-  BoxSelect,
   Check,
   ChevronDown,
   Copy,
   Database,
   FileJson,
   Globe2,
-  Layers,
   Menu,
   Moon,
-  Ruler,
   Satellite,
   Sun,
   Trees,
@@ -39,20 +36,6 @@ import { softwareApplicationLd, faqLd, organizationLd } from './seo/structuredDa
 
 const links = ['Toolkit', 'Use cases', 'Roadmap', 'Formats', 'FAQ']
 const anchor = (name: string) => '#' + name.toLowerCase().replace(' ', '-')
-const tools = [
-  [
-    BoxSelect,
-    'Draw boundaries',
-    'Draw rectangles (R), polygons (P) or circles (O). Measure the outline, then export its envelope or original geometry.',
-  ],
-  [
-    ArrowLeftRight,
-    'Convert files',
-    'Upload a file or paste its contents. Choose a target format, then copy or download the result.',
-  ],
-  [Layers, 'Map layers', 'Drop files onto the map, match CSV coordinates and inspect attributes and bounds.'],
-  [Ruler, 'Measure distances', 'Find a place, mark locations and use the ruler to check distances between points.'],
-] as const
 const cases = [
   [
     Satellite,
@@ -294,7 +277,7 @@ function App() {
           </button>
         </div>
       </header>
-      <main id="main">
+      <main id="main" className={page ? undefined : 'landing'}>
         {page ? (
           <PolicyPage page={page} />
         ) : (
@@ -320,6 +303,9 @@ function App() {
                       Explore use cases <ArrowRight />
                     </a>
                   </div>
+                  <a className="tour-link" href="#toolkit">
+                    <ArrowDown /> Scroll to explore all six tools
+                  </a>
                 </motion.div>
                 <ToolGlobe />
               </div>
@@ -343,23 +329,6 @@ function App() {
                 ))}
               </div>
             </div>
-            <section id="toolkit" className="wrap">
-              <small>Toolkit</small>
-              <h2>From raw data to a map.</h2>
-              <div className="grid">
-                {tools.map(([Icon, title, body], index) => (
-                  <motion.article
-                    key={title}
-                    {...reveal(index * 0.08)}
-                    whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                  >
-                    <Icon />
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </motion.article>
-                ))}
-              </div>
-            </section>
             <ConversionFlow />
             <Cases />
             <FieldGuide />

@@ -62,9 +62,6 @@
   color: var(--blue);
   font-size: 14px;
 }
-#formats {
-  border-top: 1px solid var(--line);
-}
 @media (min-width: 851px) and (max-width: 960px) {
   header nav {
     gap: 10px;
