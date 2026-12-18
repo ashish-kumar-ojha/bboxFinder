@@ -234,7 +234,26 @@
   grid-row: 1/3;
   align-self: start;
   position: sticky;
-  top: max(92px, calc(50svh - min(19vw, 230px) + 34px));
+  top: 77px;
+}
+.hero > .globe-track {
+  display: grid;
+  align-items: center;
+}
+@media (min-width: 851px) {
+  .landing .hero {
+    padding-top: 0;
+  }
+  /* Center both columns in the same space below the sticky header. */
+  .hero > :first-child,
+  .hero > .globe-track {
+    min-height: max(480px, calc(100svh - 77px));
+    display: grid;
+    align-content: center;
+  }
+  .hero > :first-child {
+    justify-items: start;
+  }
 }
 .tool-globe {
   max-width: min(600px, 99svh);
