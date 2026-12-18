@@ -2,6 +2,8 @@ import { ArrowLeft, Mail, ArrowUpRight } from 'lucide-react'
 
 import { site } from '../config/site'
 import { policies, type Policy } from '../policies'
+
+import ContactForm from './ContactForm'
 import './policy.css'
 
 export function PolicyLinks({ current }: { current?: Policy }) {
@@ -34,6 +36,7 @@ export function PolicyPage({ page }: { page: Policy }) {
           <Mail />
           {site.email}
         </a>
+        {page.slug === 'contact' && <ContactForm />}
         {page.sections.map(([heading, body]) => (
           <section key={heading}>
             <h2>{heading}</h2>

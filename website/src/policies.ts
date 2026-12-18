@@ -30,7 +30,7 @@ export const policies: Policy[] = [
       ],
       [
         'Your choices',
-        'Clearing site data in your browser deletes earlier saved projects. Delete downloaded files separately. If you email us, your address, message and attachments are available to us to handle your request. Contact us about access, correction or deletion of information you sent. We cannot retrieve projects stored only on your device.',
+        'Clearing site data in your browser deletes earlier saved projects. Delete downloaded files separately. Feedback sent using our form is delivered to our support inbox and can be submitted without an email address. We use the request IP to rate-limit submissions. If you email us, your address, message and attachments are available to us to handle your request. Contact us about access, correction or deletion of information you sent. We cannot retrieve projects stored only on your device.',
       ],
     ],
     resources: [

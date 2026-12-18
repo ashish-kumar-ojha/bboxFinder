@@ -1,0 +1,13 @@
+name = "geodock-feedback"
+main = "index.mjs"
+compatibility_date = "2026-12-18"
+workers_dev = false
+routes = [{ pattern = "geodock.in/api/feedback", zone_name = "geodock.in" }]
+
+[[send_email]]
+name = "FEEDBACK_EMAIL"
+
+[[ratelimits]]
+name = "FEEDBACK_LIMIT"
+namespace_id = "10401"
+simple = { limit = 3, period = 60 }

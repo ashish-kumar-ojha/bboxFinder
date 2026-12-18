@@ -354,6 +354,9 @@ function App({ pathname }: { pathname: string }) {
               <Map />
               <h2>Start with your map.</h2>
               {launch}
+              <a className="secondary" href="/contact/">
+                Send feedback <ArrowRight />
+              </a>
             </motion.section>
           </>
         )}

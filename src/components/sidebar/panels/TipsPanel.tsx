@@ -34,6 +34,12 @@ const TipsPanel = () => (
         ))}
       </ul>
     </section>
+    <section>
+      <PanelHeader title="Feedback" />
+      <a className="text-sm text-accent underline" href="/contact/" target="_blank" rel="noopener">
+        Contact GeoDock (opens in a new tab)
+      </a>
+    </section>
   </div>
 )
 

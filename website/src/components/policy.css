@@ -94,3 +94,34 @@ footer .wrap.policy-footer {
     margin: 0;
   }
 }
+
+.contact-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.contact-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.contact-form :is(select, textarea) {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+.contact-form textarea {
+  resize: vertical;
+}
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.end .secondary {
+  margin-inline-start: 10px;
+}
