@@ -8,13 +8,21 @@ import {
   Layers,
   MapPinned,
   PenTool,
+  RotateCcw,
   Route,
   Ruler,
   Share2,
   Table2,
 } from 'lucide-react'
 import { geoOrthographic, geoPath, geoGraticule } from 'd3-geo'
-import { motion, useReducedMotion, useSpring, useMotionValueEvent, type MotionValue } from 'framer-motion'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useMotionValueEvent,
+  type MotionValue,
+} from 'framer-motion'
 
 import { site } from '../config/site'
 
@@ -100,10 +108,13 @@ const land = { type: 'MultiPolygon' as const, coordinates: earth }
 const project = geoOrthographic().scale(145).translate([300, 230])
 const path = geoPath(project).digits(1)
 
-function Geography({ angle }: { angle: MotionValue<number> }) {
+function Geography({ angle, offset }: { angle: MotionValue<number>; offset: MotionValue<[number, number]> }) {
+  // Manual movement is relative to the tour, so scrolling never snaps back.
   const [degrees, turn] = useState(angle.get())
+  const [[dx, dy], pan] = useState(offset.get())
   useMotionValueEvent(angle, 'change', turn)
-  project.rotate([-degrees, -22, -12])
+  useMotionValueEvent(offset, 'change', pan)
+  project.rotate([dx - degrees, dy - 22, -12])
   const coastline = path(land) ?? ''
   return (
     <>
@@ -232,17 +243,151 @@ function Scene({ id, progress }: { id: (typeof tour)[number]['id']; progress: Mo
   }
 }
 
+function MagneticField({ scale }: { scale: number }) {
+  return (
+    <motion.g
+      className="magnetic-field"
+      animate={{ scale }}
+      initial={false}
+      style={{ transformOrigin: '300px 230px' }}
+      transition={{ duration: 0.55 }}
+    >
+      <circle cx="300" cy="230" r="217" fill="url(#atmosphere)" />
+      <g transform="rotate(-12 300 230)">
+        {[-1, 1].map(side => (
+          <g key={side} transform={`translate(300 230) scale(${side} 1)`}>
+            {[175, 211, 248].map((radius, i) => {
+              const d = `M10 -132 C${radius * 0.25} ${-212 - i * 23} ${radius} ${-164 - i * 15} ${radius} 0 S${radius * 0.25} ${212 + i * 23} 10 132`
+              return (
+                <g key={radius}>
+                  <path d={d} stroke="currentColor" strokeOpacity={0.44 - i * 0.09} strokeWidth="1.25" />
+                  <path
+                    className="flux"
+                    d={d}
+                    pathLength="100"
+                    strokeDasharray="3 97"
+                    strokeWidth="2.4"
+                    style={{ animationDelay: `${-i * 1.35 - side}s` }}
+                  />
+                </g>
+              )
+            })}
+          </g>
+        ))}
+      </g>
+    </motion.g>
+  )
+}
+
+function GlobeControls({ offset, scale }: { offset: MotionValue<[number, number]>; scale: number }) {
+  const drag = useRef<{ id: number; x: number; y: number; unit: number; lon: number; lat: number } | null>(null)
+  const [changed, setChanged] = useState(false)
+  const control = useRef<HTMLButtonElement>(null)
+  function rotate(lon: number, lat: number) {
+    offset.set([lon % 360, Math.max(-68, Math.min(112, lat))])
+    setChanged(true)
+  }
+  function reset() {
+    drag.current = null
+    offset.set([0, 0])
+    setChanged(false)
+    control.current?.focus({ preventScroll: true })
+  }
+  return (
+    <>
+      <button
+        ref={control}
+        type="button"
+        className="globe-drag"
+        style={{ width: (290 / 6) * scale + '%' }}
+        title="Drag to rotate · Arrow keys to move · Home to reset"
+        aria-label="Rotate globe. Drag or use arrow keys. Press Home to reset."
+        onPointerDown={e => {
+          if (!e.isPrimary || e.button !== 0) return
+          const [lon, lat] = offset.get()
+          drag.current = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            unit: 150 / e.currentTarget.getBoundingClientRect().width,
+            lon,
+            lat,
+          }
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={e => {
+          const start = drag.current
+          if (!start || e.pointerId !== start.id) return
+          rotate(start.lon + (e.clientX - start.x) * start.unit, start.lat - (e.clientY - start.y) * start.unit)
+        }}
+        onLostPointerCapture={e => {
+          if (drag.current?.id === e.pointerId) drag.current = null
+        }}
+        onKeyDown={e => {
+          if (e.key === 'Home' || e.key === 'Escape') {
+            e.preventDefault()
+            reset()
+            return
+          }
+          const directions: Record<string, number[]> = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, 1],
+            ArrowDown: [0, -1],
+          }
+          const direction = directions[e.key]
+          if (!direction) return
+          e.preventDefault()
+          const [lon, lat] = offset.get()
+          const step = e.shiftKey ? 30 : 10
+          rotate(lon + direction[0] * step, lat + direction[1] * step)
+        }}
+        onClick={e => {
+          if (e.detail === 0) {
+            const [lon, lat] = offset.get()
+            rotate(lon + 30, lat)
+          }
+        }}
+      />
+      {changed && (
+        <button
+          type="button"
+          className="globe-reset"
+          aria-label="Reset globe rotation"
+          title="Reset globe rotation"
+          onClick={reset}
+        >
+          <RotateCcw />
+        </button>
+      )}
+    </>
+  )
+}
+
 export function ToolGlobe() {
+  const offset = useMotionValue<[number, number]>([0, 0])
   const reduced = useReducedMotion()
   const angle = useSpring(61, { stiffness: 240, damping: 31, restDelta: 0.15 })
   const progress = useSpring(0, { stiffness: 350, damping: 36, restDelta: 0.002 })
   const previous = useRef(-1)
   const steps = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(-1)
+  const [stacked, setStacked] = useState(false)
+  const track = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const portrait = matchMedia('(max-width: 850px) and (min-height: 501px), (max-width: 599px)')
+    let frame = 0
     const update = () => {
+      frame = 0
       const items = steps.current!.children
-      const focus = window.innerHeight * (window.innerWidth <= 850 ? 0.73 : 0.55)
+      const panel = track.current!
+      const top = parseFloat(getComputedStyle(panel).top)
+      const pinned = Math.abs(panel.getBoundingClientRect().top - top) < 1
+      panel.classList.toggle('pinned', portrait.matches && pinned)
+      setStacked(portrait.matches)
+      // Trigger at the middle of the readable area below the sticky globe.
+      const start = portrait.matches ? top + panel.offsetHeight : 76
+      const focus = (start + window.innerHeight) / 2
       let active = -1
       for (let i = 0; i < items.length; i++) {
         if (items[i].getBoundingClientRect().top > focus) break
@@ -264,21 +409,32 @@ export function ToolGlobe() {
       previous.current = active
       setIndex(active)
     }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
     update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
     }
   }, [angle, progress, reduced])
   const current = tour[index]
+  const scale = current ? (stacked ? 1.34 : 1.59) : 1
   return (
     <>
-      <div className="globe-track">
+      <div className="globe-track" ref={track}>
         <div className="tool-globe" role="group" aria-label="Explore GeoDock tools">
           <svg className="planet" viewBox="0 0 600 460" aria-hidden="true">
             <defs>
+              <radialGradient id="atmosphere">
+                <stop offset=".57" stopColor="#158aff" stopOpacity="0" />
+                <stop offset=".67" stopColor="#28dafa" stopOpacity=".76" />
+                <stop offset=".76" stopColor="#1687ff" stopOpacity=".24" />
+                <stop offset="1" stopColor="#1687ff" stopOpacity="0" />
+              </radialGradient>
               <radialGradient id="ocean" cx=".32" cy=".22" r=".82">
                 <stop stopColor="#378ffe" />
                 <stop offset=".62" stopColor="#1253dd" />
@@ -296,10 +452,10 @@ export function ToolGlobe() {
                 <rect width="600" height="460" fill="url(#land-dots)" />
               </mask>
             </defs>
+            <MagneticField scale={current ? (stacked ? 1.04 : 1.22) : 1} />
             <motion.g animate={{ opacity: current ? 0 : 1 }} fill="none" stroke="currentColor">
               <circle cx="300" cy="230" r="164" opacity=".28" strokeDasharray="2 5" />
-              <ellipse cx="300" cy="230" rx="245" ry="191" opacity=".22" />
-              <ellipse cx="300" cy="230" rx="272" ry="114" transform="rotate(-20 300 230)" opacity=".28" />
+
               <g className="orbit">
                 <circle cx="300" cy="66" r="5" fill="currentColor" />
                 <circle cx="300" cy="394" r="4" fill="#22c4bc" stroke="none" />
@@ -314,14 +470,11 @@ export function ToolGlobe() {
                 />
               ))}
             </motion.g>
-            <motion.g
-              style={{ transformOrigin: '50% 50%' }}
-              animate={{ scale: current ? 1.59 : 1 }}
-              transition={{ duration: 0.55 }}
-            >
+            <motion.g style={{ transformOrigin: '50% 50%' }} animate={{ scale }} transition={{ duration: 0.55 }}>
               <circle cx="300" cy="230" r="151" fill="none" stroke="currentColor" opacity=".2" />
               <circle cx="300" cy="230" r="145" fill="url(#ocean)" />
-              <Geography angle={angle} />
+              <Geography angle={angle} offset={offset} />
+              <circle cx="300" cy="230" r="144" fill="none" stroke="#8dfbff" strokeWidth="2" opacity=".7" />
               {current ? (
                 <g key={current.id}>
                   <Scene id={current.id} progress={progress} />
@@ -341,6 +494,7 @@ export function ToolGlobe() {
               )}
             </motion.g>
           </svg>
+          <GlobeControls scale={scale} offset={offset} />
           {current ? (
             <motion.span className="tour-caption" key={current.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <current.icon />

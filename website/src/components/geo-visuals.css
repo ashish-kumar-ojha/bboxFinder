@@ -282,34 +282,126 @@
 .tour-caption {
   box-shadow: 0 8px 24px #10244230;
 }
-@media (max-width: 850px) {
+@media (max-width: 850px) and (min-height: 501px), (max-width: 599px) {
+  .landing .hero {
+    --map-height: min(68vw, 32svh, 350px);
+    gap: 18px;
+    padding-top: clamp(24px, 5svh, 48px);
+  }
   .globe-track {
     grid-column: 1;
     grid-row: auto;
-    top: 65px;
+    top: 66px;
     z-index: 2;
-    padding: 10px 0 18px;
-    background: linear-gradient(var(--soft) 0%, var(--soft) 95%, transparent);
+    padding: 18px 0 22px;
     margin-inline: -6.2%;
+    pointer-events: none;
+  }
+  .globe-track.pinned {
+    background: linear-gradient(var(--soft) 0%, var(--soft) 91%, transparent);
+  }
+  .tool-node {
+    pointer-events: auto;
   }
   .tool-globe {
-    width: 89%;
-    max-width: min(460px, 48svh);
+    width: calc(var(--map-height) * 60 / 46);
+    max-width: 89%;
+  }
+  .tour-caption {
+    bottom: 0;
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+  .tool-story,
+  #toolkit {
+    scroll-margin-top: calc(var(--map-height) + 24px);
   }
   #toolkit {
     margin-top: 0;
   }
-  #toolkit,
   .tool-story {
-    scroll-margin-top: calc(20px + min(68.3vw, 36.8svh, 353px));
-  }
-  .tool-story {
-    padding: 36px 0;
-    min-height: 53svh;
+    padding: 22px 0;
+    min-height: calc(100svh - 106px - var(--map-height));
   }
   .tool-story > div {
     max-width: 500px;
     margin: auto;
+  }
+  .tool-story h2 {
+    margin: 12px 0;
+    font-size: clamp(24px, 7.5vw, 32px);
+  }
+  .tool-story p {
+    font-size: clamp(15px, 2.1svh, 18px);
+  }
+  .tool-story a {
+    margin-top: 16px;
+  }
+  .landing:has(.globe-track.pinned) ~ .page-progress {
+    top: calc(67px + min(68vw, 32svh, 350px));
+    bottom: auto;
+  }
+  .page-progress {
+    width: 36px;
+    height: 36px;
+    right: 9px;
+    bottom: 10px;
+  }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  .landing .hero {
+    grid-template-columns: 52% 48%;
+    gap: 0;
+    text-align: left;
+    padding: 26px 0;
+  }
+  .landing .hero h1 {
+    font-size: clamp(30px, 4vw, 42px);
+    margin: 10px 0;
+  }
+  .landing .hero p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .landing .hero .actions {
+    margin-top: 15px;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+  .hero .actions a {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .hero .tour-link,
+  .tool-story a {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .landing .hero > .globe-track {
+    grid-row: 1/3;
+    grid-column: 2;
+    align-self: start;
+    top: 78px;
+    min-height: 0;
+  }
+  .landing .hero > :first-child {
+    min-height: 0;
+  }
+  .tool-globe {
+    max-width: min(82svh, calc(120svh - 120px));
+  }
+  .tool-story {
+    min-height: calc(100svh - 76px);
+    padding: 20px 14px 20px 0;
+  }
+  .tool-story h2 {
+    font-size: 25px;
+    margin: 10px 0;
+  }
+  .tour-caption {
+    font-size: 10px;
+    padding: 6px 9px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -330,4 +422,74 @@
     opacity: 0.7;
     transform: translateY(8px);
   }
+}
+.planet {
+  overflow: visible;
+}
+.magnetic-field {
+  color: #277cf0;
+  fill: none;
+  pointer-events: none;
+  stroke-linecap: round;
+}
+[data-theme='dark'] .magnetic-field {
+  color: #4bcfff;
+}
+.flux {
+  stroke: #0a9cd9;
+}
+[data-theme='dark'] .flux {
+  stroke: #91faff;
+  filter: drop-shadow(0 0 4px #18eaff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flux {
+    animation: field-pulse 5s linear infinite;
+  }
+}
+@keyframes field-pulse {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.tool-globe .globe-drag,
+.tool-globe .globe-reset {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 50%;
+}
+.tool-globe .globe-drag {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: transparent;
+  padding: 0;
+}
+.globe-drag:active {
+  cursor: grabbing;
+}
+.globe-drag:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 5px;
+}
+.tool-globe .globe-reset {
+  top: 0;
+  right: 2%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px #10244220;
+}
+.globe-reset:hover {
+  color: var(--ink);
 }
